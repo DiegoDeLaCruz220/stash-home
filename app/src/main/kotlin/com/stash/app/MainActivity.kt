@@ -123,6 +123,10 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var homeServerStore: com.stash.data.download.homeserver.HomeServerStore
 
+    /** Stash Home: finishes a restore from the server (its logins) after the restart it needs. */
+    @Inject
+    lateinit var homeServerBackup: com.stash.data.download.homeserver.backup.HomeServerBackup
+
     @Inject
     lateinit var localImportCoordinator: LocalImportCoordinator
 
@@ -232,6 +236,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Stash Home: a restore from the server finishes here, after its restart.
+        lifecycleScope.launch { homeServerBackup.applyPendingAfterRestart() }
 
         val themeModeFlow: Flow<ThemeMode> = themePreference.themeMode
 
@@ -325,7 +331,20 @@ class MainActivity : AppCompatActivity() {
                             onDone = { settledScope.launch { homeServerStore.settleSignIn() } },
                             onSkip = { settledScope.launch { homeServerStore.settleSignIn() } },
                         )
-                        true -> StashScaffold(
+                        true -> {
+                          // Stash Home: while signed in, keep the server's copy of this person's data current.
+                          val homeConnected by homeServerStore.config
+                              .map { it.isConnected }.collectAsState(initial = false)
+                          LaunchedEffect(homeConnected) {
+                              if (homeConnected) {
+                                  val ctx = this@MainActivity
+                                  com.stash.data.download.homeserver.backup.HomeServerBackupWorker.schedule(ctx)
+                                  com.stash.data.download.homeserver.backup.HomeServerBackupWorker.runSoon(ctx, delayMinutes = 5)
+                                  com.stash.data.download.homeserver.backup.NavidromeSyncWorker.schedule(ctx)
+                                  com.stash.data.download.homeserver.backup.NavidromeSyncWorker.runSoon(ctx)
+                              }
+                          }
+                          StashScaffold(
                             pendingDeepLink = pendingDeepLink.value,
                             onDeepLinkConsumed = { pendingDeepLink.value = null },
                             startTab = startTab,
@@ -334,7 +353,8 @@ class MainActivity : AppCompatActivity() {
                             onTidyNoticeShown = duplicateCleanupState::noticeShown,
                             clipNotices = existingClipCheckState.pendingNotice,
                             onClipNoticeShown = existingClipCheckState::noticeShown,
-                        )
+                          )
+                        }
                     }
                 }
             }

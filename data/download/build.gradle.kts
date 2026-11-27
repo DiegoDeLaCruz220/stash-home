@@ -87,6 +87,8 @@ dependencies {
     // youtubedl-android wrapper instead.
     implementation(libs.okhttp)
     implementation(libs.datastore.preferences)
+    // Stash Home: NavidromeSync reads the library through StashDatabase.
+    implementation(libs.room.runtime)
     implementation(libs.work.runtime.ktx)
     implementation(libs.hilt.work)
     ksp(libs.hilt.work.compiler)

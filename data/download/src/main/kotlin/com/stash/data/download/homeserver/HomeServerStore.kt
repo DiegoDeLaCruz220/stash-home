@@ -72,9 +72,14 @@ class HomeServerStore @Inject constructor(
     }
 
     /** The sign-in screen was passed: signed in, or "Use Stash without a server". */
-    val signInSettled: Flow<Boolean> = store.data.map { it[SIGN_IN_SETTLED] == true || !it[USER].isNullOrBlank() }
+    val signInSettled: Flow<Boolean> = store.data.map { it[SIGN_IN_SETTLED] == true }
 
     suspend fun settleSignIn() { store.edit { it[SIGN_IN_SETTLED] = true } }
+
+    /** When this phone last uploaded its backup (ms), or null when it never has. */
+    val lastBackupAt: Flow<Long?> = store.data.map { it[LAST_BACKUP_AT] }
+
+    suspend fun recordBackup(atMs: Long) { store.edit { it[LAST_BACKUP_AT] = atMs } }
 
     suspend fun setDownloadToServer(on: Boolean) { store.edit { it[DOWNLOAD_TO_SERVER] = on } }
 
@@ -87,5 +92,6 @@ class HomeServerStore @Inject constructor(
         val DOWNLOAD_TO_SERVER = booleanPreferencesKey("download_to_server")
         val STREAM_FROM_SERVER = booleanPreferencesKey("stream_from_server")
         val SIGN_IN_SETTLED = booleanPreferencesKey("sign_in_settled")
+        val LAST_BACKUP_AT = androidx.datastore.preferences.core.longPreferencesKey("last_backup_at")
     }
 }

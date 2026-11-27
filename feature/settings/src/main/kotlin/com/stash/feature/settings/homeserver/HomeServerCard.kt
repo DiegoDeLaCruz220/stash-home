@@ -47,7 +47,34 @@ import kotlinx.coroutines.launch
 class HomeServerViewModel @Inject constructor(
     private val store: HomeServerStore,
     private val client: HomeServerClient,
+    private val backup: com.stash.data.download.homeserver.backup.HomeServerBackup,
+    private val restarter: AppRestarter,
 ) : ViewModel() {
+
+    val lastBackupAt: StateFlow<Long?> = store.lastBackupAt.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** After sign-in on a phone with an empty library: the server holds this person's backup. */
+    private val _offerRestore = MutableStateFlow<com.stash.data.download.homeserver.backup.ServerBackupInfo?>(null)
+    val offerRestore: StateFlow<com.stash.data.download.homeserver.backup.ServerBackupInfo?> = _offerRestore.asStateFlow()
+
+    fun backupNow() = viewModelScope.launch {
+        _busy.value = true
+        _message.value = "Backing up…"
+        _message.value = backup.upload() ?: "Backed up to your server"
+        _busy.value = false
+    }
+
+    /** Replaces this phone's Stash with the server's copy, then restarts the app. */
+    fun restore() = viewModelScope.launch {
+        _busy.value = true
+        _message.value = "Restoring your library…"
+        val problem = backup.restore()
+        _busy.value = false
+        _offerRestore.value = null
+        if (problem == null) restarter.restart() else _message.value = problem
+    }
+
+    fun skipRestore() { _offerRestore.value = null; viewModelScope.launch { store.settleSignIn() } }
     val config: StateFlow<HomeServerConfig?> =
         store.config.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -64,7 +91,11 @@ class HomeServerViewModel @Inject constructor(
         val trial = HomeServerConfig(url.trim().trimEnd('/'), username.trim(), password, downloadToServer = true, streamFromServer = true)
         val problem = client.ping(trial)
         if (problem == null) {
+            // Signing in on a phone that already has a backup on the server: offer it before saving
+            // the sign-in, so the sign-in screen stays up to ask.
+            val existing = backup.info(trial)
             store.connect(url, username, password)
+            if (existing?.exists == true) _offerRestore.value = existing
             _message.value = "Connected"
         } else {
             _message.value = problem
@@ -109,15 +140,27 @@ fun HomeServerCard(viewModel: HomeServerViewModel = hiltViewModel()) {
                     onChange = viewModel::setDownloadToServer,
                 )
                 ToggleRow(
-                    title = "Play from server first",
-                    detail = "A song already on your server streams from it.",
+                    title = "Stream through server",
+                    detail = "Songs on your server play from it; others are fetched from Qobuz by your server. " +
+                        "Without the server, Stash's usual sources take over.",
                     checked = cfg.streamFromServer,
                     onChange = viewModel::setStreamFromServer,
                 )
+                val lastBackup by viewModel.lastBackupAt.collectAsStateWithLifecycle()
+                Text(
+                    lastBackup?.let {
+                        "Your library, history, playlists, settings and logins are kept on your server. Last backup " +
+                            android.text.format.DateUtils.getRelativeTimeSpanString(it)
+                    } ?: "Your library, history, playlists, settings and logins are kept on your server. No backup yet.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = viewModel::backupNow, enabled = !busy) { Text("Back up now") }
+                    TextButton(onClick = viewModel::restore, enabled = !busy) { Text("Restore") }
                     TextButton(onClick = viewModel::test, enabled = !busy) { Text("Test") }
-                    TextButton(onClick = viewModel::disconnect) { Text("Disconnect") }
                 }
+                TextButton(onClick = viewModel::disconnect) { Text("Sign out") }
             } else {
                 Text(
                     "Your own Subsonic server. Point it at octo-fiesta, for example http://100.95.181.104:5274.",

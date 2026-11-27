@@ -59,7 +59,26 @@ fun HomeServerSignInScreen(
     val config by viewModel.config.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
-    LaunchedEffect(config?.isConnected) { if (config?.isConnected == true) onDone() }
+    val offerRestore by viewModel.offerRestore.collectAsStateWithLifecycle()
+    // Signed in: straight in, unless the server holds a backup to offer first.
+    LaunchedEffect(config?.isConnected, offerRestore, busy) {
+        if (config?.isConnected == true && offerRestore == null && !busy) onDone()
+    }
+    offerRestore?.let { info ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Restore your library?") },
+            text = {
+                Text(
+                    "Your server has your Stash from " +
+                        (info.updatedAtMs?.let { android.text.format.DateUtils.getRelativeTimeSpanString(it).toString() } ?: "before") +
+                        ": library, playlists, history, settings and logins. Restoring replaces what's on this phone, then Stash restarts.",
+                )
+            },
+            confirmButton = { TextButton(onClick = viewModel::restore, enabled = !busy) { Text("Restore") } },
+            dismissButton = { TextButton(onClick = viewModel::skipRestore, enabled = !busy) { Text("Start fresh") } },
+        )
+    }
 
     var url by rememberSaveable { mutableStateOf(DEFAULT_URL) }
     var user by rememberSaveable { mutableStateOf("") }

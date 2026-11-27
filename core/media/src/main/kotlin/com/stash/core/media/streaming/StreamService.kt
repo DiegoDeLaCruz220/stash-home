@@ -15,8 +15,12 @@ object StreamService {
     const val TIDAL = "Tidal"
     const val JIOSAAVN = "JioSaavn"
     const val YOUTUBE = "YouTube"
+    const val HOME_SERVER = "Home server"
+    const val HOME_SERVER_QOBUZ = "Home server · Qobuz"
 
     fun displayName(origin: String?): String? = when (origin) {
+        HomeServerStreams.ORIGIN -> HOME_SERVER
+        HomeServerStreams.ORIGIN_QOBUZ -> HOME_SERVER_QOBUZ
         // QbdlxStreamResolver's ORIGIN (a private companion), pinned by StreamServiceTest.
         "qbdlx" -> QOBUZ
         TidalStreamResolver.ORIGIN -> TIDAL

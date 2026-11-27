@@ -113,6 +113,65 @@ class HomeServerClient @Inject constructor(
         }.getOrElse { Log.w(TAG, "similar songs failed: ${it.message}"); emptyList() }
     }
 
+    /** Stars or unstars saved songs. True when the server accepted. */
+    suspend fun setStarred(songIds: List<String>, starred: Boolean): Boolean {
+        if (songIds.isEmpty()) return true
+        val cfg = store.current()
+        if (!cfg.isConnected) return false
+        return songIds.chunked(50).all { chunk ->
+            ok(getMulti(cfg, if (starred) "star" else "unstar", chunk.map { "id" to it }))
+        }
+    }
+
+    /** Records a play of a saved song at [atMs] in the person's history and play counts. */
+    suspend fun scrobble(songId: String, atMs: Long): Boolean {
+        val cfg = store.current()
+        if (!cfg.isConnected) return false
+        return ok(getMulti(cfg, "scrobble", listOf("id" to songId, "time" to atMs.toString(), "submission" to "true")))
+    }
+
+    /** The person's playlists on the server: name to id. Null when the server can't be reached. */
+    suspend fun playlists(): Map<String, String>? {
+        val cfg = store.current()
+        if (!cfg.isConnected) return null
+        return runCatching {
+            val list = get(cfg, "getPlaylists")?.get("subsonic-response")?.jsonObject?.get("playlists")?.jsonObject?.get("playlist")
+                ?: return@runCatching emptyMap()
+            ((list as? JsonArray) ?: JsonArray(listOf(list))).mapNotNull { el ->
+                val o = el as? JsonObject ?: return@mapNotNull null
+                val id = o["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+                id to (o["name"]?.jsonPrimitive?.contentOrNull.orEmpty())
+            }.associate { (id, name) -> name to id }
+        }.getOrNull()
+    }
+
+    /** Creates a playlist, or replaces the songs of [playlistId], in this order. True when accepted. */
+    suspend fun savePlaylist(name: String, playlistId: String?, songIds: List<String>): Boolean {
+        val cfg = store.current()
+        if (!cfg.isConnected) return false
+        val params = buildList {
+            if (playlistId != null) add("playlistId" to playlistId) else add("name" to name)
+            songIds.forEach { add("songId" to it) }
+        }
+        return ok(getMulti(cfg, "createPlaylist", params))
+    }
+
+    private fun ok(body: JsonObject?): Boolean =
+        body?.get("subsonic-response")?.jsonObject?.get("status")?.jsonPrimitive?.contentOrNull == "ok"
+
+    /** Like [get], but with repeated parameters (`id=1&id=2`), which Subsonic uses for lists. */
+    private suspend fun getMulti(cfg: HomeServerConfig, method: String, params: List<Pair<String, String>>): JsonObject? =
+        runCatching {
+            withContext(Dispatchers.IO) {
+                val base = buildUrl(cfg, method, emptyMap()) ?: return@withContext null
+                val url = base.newBuilder().apply { params.forEach { (k, v) -> addQueryParameter(k, v) } }.build()
+                http.newCall(Request.Builder().url(url).get().build()).execute().use { resp ->
+                    if (!resp.isSuccessful) return@withContext null
+                    resp.body?.string()?.let { json.parseToJsonElement(it).jsonObject }
+                }
+            }
+        }.getOrNull()
+
     /** A playable address for a saved song. Credentials ride in the query, as Subsonic requires. */
     suspend fun streamUrl(songId: String): String? {
         val cfg = store.current()

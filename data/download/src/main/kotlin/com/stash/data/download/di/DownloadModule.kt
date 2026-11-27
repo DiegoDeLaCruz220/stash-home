@@ -28,6 +28,13 @@ abstract class DownloadModule {
     @Singleton
     abstract fun bindTrackDownloader(impl: TrackDownloaderImpl): TrackDownloader
 
+    /** Stash Home: the logins carried in the home-server backup. */
+    @Binds
+    @Singleton
+    abstract fun bindLoginVault(
+        impl: com.stash.data.download.homeserver.backup.StashLoginVault,
+    ): com.stash.data.download.homeserver.backup.LoginVault
+
     /** Stash Home: song radio asks the home server's AudioMuse-AI analysis first. */
     @Binds
     @Singleton

@@ -49,6 +49,7 @@ internal fun trackQualityText(track: Track): String? {
         // The service a lossless stream comes from (Qobuz, Tidal) is named
         // only in the signal-path sheet's Source row, never on this line.
         when (track.streamOrigin) {
+            "homeserver", "homeserver_qobuz" -> add("via Home server")
             "jiosaavn" -> add("via JioSaavn")
             "youtube" -> add("via YT")
         }

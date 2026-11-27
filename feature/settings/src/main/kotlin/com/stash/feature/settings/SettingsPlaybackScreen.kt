@@ -70,6 +70,9 @@ fun SettingsPlaybackScreen(
     val headphoneResumeOnReconnect by viewModel.headphoneResumeOnReconnect.collectAsStateWithLifecycle()
 
     SettingsScaffold(title = stringResource(R.string.settings_playback_title), onBack = onBack, modifier = modifier) {
+        // Stash Home: where music comes from, first on the page.
+        SettingsSectionLabel("Home server")
+        com.stash.feature.settings.homeserver.HomeServerCard()
         if (StashConstants.STREAMING_ENGINE_ENABLED) {
             SettingsSectionLabel(stringResource(R.string.settings_streaming_section))
             SettingsGroupCard(
