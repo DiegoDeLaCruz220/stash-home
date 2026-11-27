@@ -30,9 +30,17 @@ data class ServerSong(val id: String, val title: String, val artist: String, val
  */
 @Singleton
 class HomeServerClient @Inject constructor(
-    private val http: OkHttpClient,
+    sharedHttp: OkHttpClient,
     private val store: HomeServerStore,
 ) {
+    /**
+     * The shared client is TLS-only; the home server is plain http over Tailscale (which encrypts
+     * the traffic itself), so this one also allows cleartext. Android's network security config
+     * still limits cleartext to the server's Tailscale address and ts.net names.
+     */
+    private val http: OkHttpClient = sharedHttp.newBuilder()
+        .connectionSpecs(listOf(okhttp3.ConnectionSpec.MODERN_TLS, okhttp3.ConnectionSpec.CLEARTEXT))
+        .build()
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
     private val random = SecureRandom()
 
