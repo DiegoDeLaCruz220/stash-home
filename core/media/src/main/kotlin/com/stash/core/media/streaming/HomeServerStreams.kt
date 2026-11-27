@@ -77,7 +77,16 @@ class HomeServerStreams @Inject constructor(
             misses[track.id] = now
             return null
         }
-        val url = client.streamUrl("ext-qobuz-song-${match.id}") ?: return null
+        // The server keeps the song as a track of its own (so this play counts there like any other),
+        // and streams it from Qobuz with its own account.
+        val song = withTimeoutOrNull(LOOKUP_DEADLINE_MS) {
+            client.externalSong(
+                source = "qobuz", sourceId = match.id.toString(), title = track.title, artist = track.artist,
+                album = track.album, isrc = track.isrc, durationSec = (track.durationMs / 1000).toInt(),
+                coverUrl = match.album?.image?.large,
+            )
+        } ?: return null
+        val url = client.streamUrl(song.id) ?: return null
         Log.i(TAG, "'${track.artist} - ${track.title}' streamed by the home server from Qobuz")
         return StreamUrl(
             url = url,

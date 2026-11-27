@@ -170,7 +170,7 @@ fun HomeServerCard(viewModel: HomeServerViewModel = hiltViewModel()) {
                 TextButton(onClick = viewModel::disconnect) { Text("Sign out") }
             } else {
                 Text(
-                    "Your own Subsonic server. Point it at octo-fiesta, for example http://100.95.181.104:5274.",
+                    "Your Stash Home server, for example http://100.95.181.104:4533.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

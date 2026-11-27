@@ -152,4 +152,4 @@ fun HomeServerSignInScreen(
     }
 }
 
-private const val DEFAULT_URL = "http://100.95.181.104:5274"
+private const val DEFAULT_URL = "http://100.95.181.104:4533"

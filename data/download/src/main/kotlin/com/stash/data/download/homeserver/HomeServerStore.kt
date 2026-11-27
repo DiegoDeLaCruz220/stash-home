@@ -45,7 +45,8 @@ class HomeServerStore @Inject constructor(
 
     val config: Flow<HomeServerConfig> = store.data.map { p ->
         HomeServerConfig(
-            url = p[URL].orEmpty(),
+            // The octo-fiesta proxy (:5274) is gone: the Stash Home server answers on Navidrome's own port.
+            url = p[URL].orEmpty().replace(Regex(":5274$"), ":4533"),
             username = p[USER].orEmpty(),
             password = p[PASSWORD].orEmpty(),
             downloadToServer = p[DOWNLOAD_TO_SERVER] ?: true,

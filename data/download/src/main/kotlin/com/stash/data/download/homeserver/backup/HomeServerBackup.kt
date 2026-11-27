@@ -83,6 +83,11 @@ class HomeServerBackup @Inject constructor(
                     ?: return@withContext "Bad server address"
                 http.newCall(request).execute().use { resp ->
                     if (!resp.isSuccessful) return@withContext "Server said ${resp.code}"
+                    val status = runCatching {
+                        json.parseToJsonElement(resp.body?.string().orEmpty()).jsonObject["subsonic-response"]
+                            ?.jsonObject?.get("status")?.jsonPrimitive?.content
+                    }.getOrNull()
+                    if (status != "ok") return@withContext "The server didn't store the backup"
                 }
                 store.recordBackup(System.currentTimeMillis())
                 Log.i(TAG, "backup uploaded (${sealed.length()} bytes)")
@@ -105,7 +110,8 @@ class HomeServerBackup @Inject constructor(
             val request = authed(cfg, "/v1/backup/meta")?.get()?.build() ?: return@runCatching null
             http.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) return@runCatching null
-                val o = json.parseToJsonElement(resp.body?.string().orEmpty()).jsonObject
+                val o = json.parseToJsonElement(resp.body?.string().orEmpty()).jsonObject["subsonic-response"]
+                    ?.jsonObject?.get("stashBackup")?.jsonObject ?: return@runCatching null
                 ServerBackupInfo(
                     exists = o["exists"]?.jsonPrimitive?.booleanOrNull == true,
                     updatedAtMs = o["updatedAt"]?.jsonPrimitive?.content?.toDoubleOrNull()?.toLong(),
@@ -130,6 +136,8 @@ class HomeServerBackup @Inject constructor(
                 http.newCall(request).execute().use { resp ->
                     if (resp.code == 404) return@withContext "There's no backup on the server yet"
                     if (!resp.isSuccessful) return@withContext "Server said ${resp.code}"
+                    // A Subsonic error (no backup yet) comes back as JSON, not the backup's bytes.
+                    if (resp.header("Content-Type").orEmpty().contains("json")) return@withContext "There's no backup on the server yet"
                     sealed.outputStream().use { out -> resp.body!!.byteStream().copyTo(out) }
                 }
                 val bundle = File(work, "bundle.zip")
@@ -201,16 +209,20 @@ class HomeServerBackup @Inject constructor(
         file.delete()
     }
 
-    /** The backup service sits beside octo-fiesta on the same machine, on [PORT]. */
+    /**
+     * The Stash Home server's `stashBackup` endpoint, on the server's own address, signed in as
+     * this person (Subsonic token auth). [path] picks the call: "/v1/backup" or "/v1/backup/meta".
+     */
     private fun authed(cfg: HomeServerConfig, path: String): Request.Builder? {
         val base = cfg.url.toHttpUrlOrNull() ?: return null
-        val url = base.newBuilder().port(PORT).encodedPath(path).build()
         val salt = ByteArray(8).also(random::nextBytes).joinToString("") { "%02x".format(it) }
         val token = MessageDigest.getInstance("MD5").digest((cfg.password + salt).toByteArray()).joinToString("") { "%02x".format(it) }
+        val url = base.newBuilder().addPathSegments("rest/stashBackup.view")
+            .addQueryParameter("u", cfg.username).addQueryParameter("t", token).addQueryParameter("s", salt)
+            .addQueryParameter("v", "1.16.1").addQueryParameter("c", "stash-home").addQueryParameter("f", "json")
+            .apply { if (path.endsWith("/meta")) addQueryParameter("meta", "true") }
+            .build()
         return Request.Builder().url(url)
-            .header("x-subsonic-u", cfg.username)
-            .header("x-subsonic-t", token)
-            .header("x-subsonic-s", salt)
     }
 
     companion object {

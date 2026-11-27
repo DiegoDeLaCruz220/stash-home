@@ -38,7 +38,7 @@ class HomeServerDownloads @Inject constructor(
             .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
             .getOrNull()
         if (match == null || match.id == 0L) return "Qobuz doesn't have this song"
-        if (!client.starQobuzSong(match.id)) return "Your server didn't take the song"
+        if (!client.saveQobuzSong(match.id)) return "Your server didn't take the song"
         library.markSaved(track.title, track.artist)
         return null
     }
@@ -54,7 +54,7 @@ class HomeServerDownloads @Inject constructor(
             Log.i(TAG, "no Qobuz match for '${track.artist} - ${track.title}', downloading on the phone")
             return null
         }
-        return if (client.starQobuzSong(match.id)) {
+        return if (client.saveQobuzSong(match.id)) {
             library.markSaved(track.title, track.artist)
             TrackDownloadOutcome.SentToServer("ext-qobuz-song-${match.id}")
         } else {
@@ -67,7 +67,7 @@ class HomeServerDownloads @Inject constructor(
 
     /** Saves a Qobuz album, by its own id, on the server in one request. */
     suspend fun sendAlbum(qobuzAlbumId: String): Boolean =
-        qobuzAlbumId.isNotBlank() && active() && client.starQobuzAlbum(qobuzAlbumId)
+        qobuzAlbumId.isNotBlank() && active() && client.saveQobuzAlbum(qobuzAlbumId)
 
     /**
      * Saves the album a song belongs to (a YouTube Music album page has no Qobuz id): its first
@@ -80,7 +80,7 @@ class HomeServerDownloads @Inject constructor(
         val albumId = runCatching { qobuz.matchCatalog(query) }
             .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
             .getOrNull()?.album?.id?.takeIf { it.isNotBlank() } ?: return null
-        return albumId.takeIf { client.starQobuzAlbum(it) }
+        return albumId.takeIf { client.saveQobuzAlbum(it) }
     }
 
     private fun queryFor(track: Track): TrackQuery = TrackQuery(

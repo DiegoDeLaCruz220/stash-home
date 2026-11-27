@@ -56,32 +56,68 @@ class HomeServerClient @Inject constructor(
         }.getOrElse { it.message ?: it.javaClass.simpleName }
     }
 
-    /** Star a Qobuz song on the server, which saves it to the library. True when accepted. */
-    suspend fun starQobuzSong(qobuzTrackId: Long): Boolean = star("id", "ext-qobuz-song-$qobuzTrackId")
+    /** Saves a Qobuz song in the server's library (Stash Home server: `stashSave`). True when accepted. */
+    suspend fun saveQobuzSong(qobuzTrackId: Long): Boolean = call("stashSave", mapOf("qobuzTrackId" to qobuzTrackId.toString()))
 
-    /** Star a Qobuz album on the server, which saves the whole album. True when accepted. */
-    suspend fun starQobuzAlbum(qobuzAlbumId: String): Boolean = star("albumId", "ext-qobuz-album-$qobuzAlbumId")
-
-    private suspend fun star(param: String, id: String): Boolean {
-        val cfg = store.current()
-        if (!cfg.isConnected) return false
-        return runCatching {
-            val response = get(cfg, "star", mapOf(param to id))?.get("subsonic-response")?.jsonObject
-            (response?.get("status")?.jsonPrimitive?.contentOrNull == "ok").also {
-                if (!it) Log.w(TAG, "server refused star for $id")
-            }
-        }.getOrElse { Log.w(TAG, "star failed: ${it.message}"); false }
-    }
+    /** Saves a whole Qobuz album in the server's library. True when accepted. */
+    suspend fun saveQobuzAlbum(qobuzAlbumId: String): Boolean = call("stashSave", mapOf("qobuzAlbumId" to qobuzAlbumId))
 
     /**
-     * The server's own copy of a song, matched on title, artist and length. octo-fiesta mixes
-     * Qobuz results into search answers under `ext-` ids; only the others are already saved.
+     * The server's song for a track streamed from Qobuz or YouTube (Stash Home server:
+     * `stashExternalTrack`): kept as an ordinary track there, so its plays, favorite and playlist
+     * places live on the server. The same source id always gives the same song.
      */
+    suspend fun externalSong(
+        source: String, sourceId: String, title: String, artist: String, album: String?,
+        isrc: String?, durationSec: Int?, coverUrl: String? = null,
+    ): ServerSong? {
+        val cfg = store.current()
+        if (!cfg.isConnected) return null
+        val params = buildMap {
+            put("source", source); put("sourceId", sourceId); put("title", title); put("artist", artist)
+            album?.takeIf { it.isNotBlank() }?.let { put("album", it) }
+            isrc?.takeIf { it.isNotBlank() }?.let { put("isrc", it) }
+            durationSec?.takeIf { it > 0 }?.let { put("duration", it.toString()) }
+            coverUrl?.takeIf { it.isNotBlank() }?.let { put("coverUrl", it) }
+        }
+        return runCatching {
+            get(cfg, "stashExternalTrack", params)?.get("subsonic-response")?.jsonObject?.get("song")?.asSong()
+        }.getOrNull()
+    }
+
+    private suspend fun call(method: String, params: Map<String, String>): Boolean {
+        val cfg = store.current()
+        if (!cfg.isConnected) return false
+        return runCatching { ok(get(cfg, method, params)) }.getOrElse { Log.w(TAG, "$method failed: ${it.message}"); false }
+    }
+
+    /** The music library's folder id (the server's "Streamed" library of streamed songs left out). */
+    @Volatile private var libraryFolder: Pair<String, String>? = null
+
+    private suspend fun libraryFolderId(cfg: HomeServerConfig): String? {
+        libraryFolder?.takeIf { it.first == cfg.url + cfg.username }?.let { return it.second }
+        val id = runCatching {
+            val folders = get(cfg, "getMusicFolders")?.get("subsonic-response")?.jsonObject
+                ?.get("musicFolders")?.jsonObject?.get("musicFolder")
+                ?.let { (it as? JsonArray) ?: JsonArray(listOf(it)) }.orEmpty()
+            folders.mapNotNull { it as? JsonObject }
+                .firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull != "Streamed" }
+                ?.get("id")?.jsonPrimitive?.contentOrNull
+        }.getOrNull() ?: return null
+        libraryFolder = (cfg.url + cfg.username) to id
+        return id
+    }
+
+    /** The server's own copy of a song (a file in its library), matched on title, artist and length. */
     suspend fun findOwned(artist: String, title: String, durationSec: Int?): ServerSong? {
         val cfg = store.current()
         if (!cfg.isConnected) return null
+        val folder = libraryFolderId(cfg)
         val songs = runCatching {
-            get(cfg, "search3", mapOf("query" to "$artist $title", "songCount" to "10", "albumCount" to "0", "artistCount" to "0"))
+            get(cfg, "search3", buildMap {
+                put("query", "$artist $title"); put("songCount", "10"); put("albumCount", "0"); put("artistCount", "0")
+                folder?.let { put("musicFolderId", it) }
+            })
                 ?.get("subsonic-response")?.jsonObject?.get("searchResult3")?.jsonObject?.get("song")
                 ?.let { (it as? JsonArray) ?: JsonArray(listOf(it)) }
                 ?.mapNotNull { it.asSong() }
@@ -122,9 +158,13 @@ class HomeServerClient @Inject constructor(
         if (!cfg.isConnected) return null
         val out = ArrayList<ServerSong>()
         var offset = 0
+        val folder = libraryFolderId(cfg)
         while (offset < 200_000) {
             val page = runCatching {
-                get(cfg, "search3", mapOf("query" to "", "songCount" to "500", "songOffset" to "$offset", "albumCount" to "0", "artistCount" to "0"))
+                get(cfg, "search3", buildMap {
+                    put("query", ""); put("songCount", "500"); put("songOffset", "$offset"); put("albumCount", "0"); put("artistCount", "0")
+                    folder?.let { put("musicFolderId", it) }
+                })
                     ?.get("subsonic-response")?.jsonObject?.get("searchResult3")?.jsonObject?.get("song")
                     ?.let { (it as? JsonArray) ?: JsonArray(listOf(it)) }
                     ?.mapNotNull { it.asSong() }
@@ -147,11 +187,17 @@ class HomeServerClient @Inject constructor(
         }
     }
 
-    /** Records a play of a saved song at [atMs] in the person's history and play counts. */
-    suspend fun scrobble(songId: String, atMs: Long): Boolean {
+    /**
+     * Records a play at [atMs] in the person's history and play counts, with where it came from
+     * ([source]: server, qobuz, youtube or phone).
+     */
+    suspend fun scrobble(songId: String, atMs: Long, source: String? = null): Boolean {
         val cfg = store.current()
         if (!cfg.isConnected) return false
-        return ok(getMulti(cfg, "scrobble", listOf("id" to songId, "time" to atMs.toString(), "submission" to "true")))
+        return ok(getMulti(cfg, "scrobble", buildList {
+            add("id" to songId); add("time" to atMs.toString()); add("submission" to "true")
+            source?.let { add("source" to it) }
+        }))
     }
 
     /** The person's playlists on the server: name to id. Null when the server can't be reached. */
