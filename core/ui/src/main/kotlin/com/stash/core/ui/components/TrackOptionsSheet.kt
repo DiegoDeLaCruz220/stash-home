@@ -17,6 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MusicNote
@@ -203,10 +205,35 @@ fun TrackOptionsSheet(
                 onClick = { onRemoveDownload(track) },
             )
         } else if (!track.isDownloaded && !track.soundCloudPreview && onDownload != null) {
+            val home = LocalHomeServerActions.current
+            if (home.connected) {
+                // Stash Home: where this download goes, chosen here (the Settings switch is the default for plain Download).
+                if (!LocalOnHomeServer.current(track.title, track.artist)) {
+                    SheetOptionRow(
+                        icon = Icons.Default.CloudUpload,
+                        label = "Download to server",
+                        onClick = { home.downloadToServer(track); onDismiss() },
+                    )
+                }
+                SheetOptionRow(
+                    icon = Icons.Default.Download,
+                    label = "Download to phone",
+                    onClick = { home.phoneOnly(track); onDownload(track) },
+                )
+            } else {
+                SheetOptionRow(
+                    icon = Icons.Default.Download,
+                    label = "Download",
+                    onClick = { onDownload(track) },
+                )
+            }
+        }
+        // Stash Home: songs that sound like this one, from the server's AudioMuse-AI analysis.
+        LocalHomeServerActions.current.takeIf { it.connected && !scanned }?.let { home ->
             SheetOptionRow(
-                icon = Icons.Default.Download,
-                label = "Download",
-                onClick = { onDownload(track) },
+                icon = Icons.Default.GraphicEq,
+                label = "More like this",
+                onClick = { home.moreLikeThis(track); onDismiss() },
             )
         }
 

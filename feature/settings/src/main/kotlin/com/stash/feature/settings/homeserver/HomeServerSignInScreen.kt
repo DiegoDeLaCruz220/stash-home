@@ -72,11 +72,17 @@ fun HomeServerSignInScreen(
                 Text(
                     "Your server has your Stash from " +
                         (info.updatedAtMs?.let { android.text.format.DateUtils.getRelativeTimeSpanString(it).toString() } ?: "before") +
-                        ": library, playlists, history, settings and logins. Restoring replaces what's on this phone, then Stash restarts.",
+                        ": library, playlists, history, settings and logins.\n\nReplace puts this phone back exactly as it was " +
+                        "(Stash restarts). Merge adds your server library and logins to what's already here.",
                 )
             },
-            confirmButton = { TextButton(onClick = viewModel::restore, enabled = !busy) { Text("Restore") } },
-            dismissButton = { TextButton(onClick = viewModel::skipRestore, enabled = !busy) { Text("Start fresh") } },
+            confirmButton = {
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = { viewModel.restore(merge = false) }, enabled = !busy) { Text("Replace") }
+                    TextButton(onClick = { viewModel.restore(merge = true) }, enabled = !busy) { Text("Merge") }
+                    TextButton(onClick = viewModel::skipRestore, enabled = !busy) { Text("Start fresh") }
+                }
+            },
         )
     }
 

@@ -127,6 +127,14 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var homeServerBackup: com.stash.data.download.homeserver.backup.HomeServerBackup
 
+    /** Stash Home: which songs the server holds, for the "On your server" marks. */
+    @Inject
+    lateinit var homeServerLibrary: com.stash.data.download.homeserver.HomeServerLibrary
+
+    /** Stash Home: a song menu's server options (Download to server / phone, More like this). */
+    @Inject
+    lateinit var homeServerActions: com.stash.core.media.sonic.HomeServerActionsImpl
+
     @Inject
     lateinit var localImportCoordinator: LocalImportCoordinator
 
@@ -238,6 +246,12 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // Stash Home: a restore from the server finishes here, after its restart.
         lifecycleScope.launch { homeServerBackup.applyPendingAfterRestart() }
+        // Stash Home: the "On your server" marks, refreshed every few minutes while Stash is open.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) { homeServerLibrary.refresh(); kotlinx.coroutines.delay(5 * 60 * 1000L) }
+            }
+        }
 
         val themeModeFlow: Flow<ThemeMode> = themePreference.themeMode
 
@@ -314,8 +328,37 @@ class MainActivity : AppCompatActivity() {
             // restored back stack always sits on the graph it was saved with.
             val startTab = rememberSaveable { homeSectionsPreference.startTabNow }
             val batterySaverOn by batterySaver.isOn.collectAsState()
+            // Stash Home: the server's library, for the "On your server" marks on songs.
+            val serverKeys by homeServerLibrary.keys.collectAsState()
+            val onServer = androidx.compose.runtime.remember(serverKeys) {
+                { title: String, artist: String ->
+                    com.stash.data.download.homeserver.HomeServerLibrary.keyOf(title, artist) in serverKeys
+                }
+            }
+            val homeSignedIn by homeServerActions.connected.map { it.isConnected }.collectAsState(initial = false)
+            val menuActions = androidx.compose.runtime.remember(homeSignedIn) {
+                object : com.stash.core.ui.components.HomeServerActions {
+                    override val connected = homeSignedIn
+                    override fun downloadToServer(track: com.stash.core.model.Track) = homeServerActions.downloadToServer(track)
+                    override fun phoneOnly(track: com.stash.core.model.Track) = homeServerActions.phoneOnly(track)
+                    override fun moreLikeThis(track: com.stash.core.model.Track) = homeServerActions.moreLikeThis(track)
+                }
+            }
+            LaunchedEffect(Unit) {
+                homeServerActions.messages.collect { Toast.makeText(this@MainActivity, it, Toast.LENGTH_SHORT).show() }
+            }
+            val similarSheet by homeServerActions.similar.collectAsState()
             StashTheme(darkTheme = darkTheme, amoled = amoledDark) {
+                similarSheet?.let { sheet ->
+                    com.stash.app.homeserver.SimilarSongsSheet(
+                        sheet = sheet,
+                        onPlay = homeServerActions::playSimilar,
+                        onDismiss = homeServerActions::dismissSimilar,
+                    )
+                }
                 CompositionLocalProvider(
+                    com.stash.core.ui.components.LocalHomeServerActions provides menuActions,
+                    com.stash.core.ui.components.LocalOnHomeServer provides onServer,
                     com.stash.core.ui.ambient.LocalBatterySaverOn provides batterySaverOn,
                     LocalUiScaleMax provides UiScale.maxFor(unscaledSmallestWidthDp),
                     LocalListenTogetherRole provides role,

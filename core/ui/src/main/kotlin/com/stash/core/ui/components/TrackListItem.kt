@@ -20,7 +20,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.DownloadDone  
+import androidx.compose.material.icons.filled.DownloadDone
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -248,6 +249,8 @@ private fun TrackListItemRow(
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (showAvailabilityTag) AvailabilityTag(track.isDownloaded)
+                // Stash Home: the song is saved on the family's home server.
+                if (LocalOnHomeServer.current(track.title, track.artist)) OnServerTag()
             }
         }
 
@@ -290,6 +293,22 @@ private fun TrackListItemRow(
             }
         }
     }
+}
+
+/**
+ * Stash Home: whether a song (title, artist) is saved on the home server. The app provides it from
+ * its cached copy of the server's library; without one (tests, previews) nothing is on a server.
+ */
+val LocalOnHomeServer = androidx.compose.runtime.staticCompositionLocalOf<(String, String) -> Boolean> { { _, _ -> false } }
+
+@Composable
+private fun OnServerTag() {
+    Icon(
+        imageVector = Icons.Default.CloudDone,
+        contentDescription = "On your server",
+        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+        modifier = Modifier.size(14.dp),
+    )
 }
 
 @Composable

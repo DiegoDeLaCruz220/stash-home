@@ -65,13 +65,20 @@ class HomeServerViewModel @Inject constructor(
     }
 
     /** Replaces this phone's Stash with the server's copy, then restarts the app. */
-    fun restore() = viewModelScope.launch {
+    fun restore() = restore(merge = false)
+
+    /** [merge]: add the server's library to this phone's (no restart); else replace this phone's. */
+    fun restore(merge: Boolean) = viewModelScope.launch {
         _busy.value = true
-        _message.value = "Restoring your library…"
-        val problem = backup.restore()
+        _message.value = if (merge) "Merging your library…" else "Restoring your library…"
+        val problem = backup.restore(merge)
         _busy.value = false
         _offerRestore.value = null
-        if (problem == null) restarter.restart() else _message.value = problem
+        when {
+            problem != null -> _message.value = problem
+            merge -> { _message.value = "Merged your server library into this phone"; store.settleSignIn() }
+            else -> restarter.restart()
+        }
     }
 
     fun skipRestore() { _offerRestore.value = null; viewModelScope.launch { store.settleSignIn() } }

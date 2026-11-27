@@ -113,6 +113,30 @@ class HomeServerClient @Inject constructor(
         }.getOrElse { Log.w(TAG, "similar songs failed: ${it.message}"); emptyList() }
     }
 
+    /**
+     * Every song saved on the server (title, artist), paged through `search3` with an empty query,
+     * which Navidrome answers with its whole library. Null when the server can't be reached.
+     */
+    suspend fun allSongs(): List<ServerSong>? {
+        val cfg = store.current()
+        if (!cfg.isConnected) return null
+        val out = ArrayList<ServerSong>()
+        var offset = 0
+        while (offset < 200_000) {
+            val page = runCatching {
+                get(cfg, "search3", mapOf("query" to "", "songCount" to "500", "songOffset" to "$offset", "albumCount" to "0", "artistCount" to "0"))
+                    ?.get("subsonic-response")?.jsonObject?.get("searchResult3")?.jsonObject?.get("song")
+                    ?.let { (it as? JsonArray) ?: JsonArray(listOf(it)) }
+                    ?.mapNotNull { it.asSong() }
+                    .orEmpty()
+            }.getOrNull() ?: return null
+            out += page.filterNot { it.id.startsWith("ext-") }
+            if (page.size < 500) break
+            offset += 500
+        }
+        return out
+    }
+
     /** Stars or unstars saved songs. True when the server accepted. */
     suspend fun setStarred(songIds: List<String>, starred: Boolean): Boolean {
         if (songIds.isEmpty()) return true

@@ -19,13 +19,32 @@ class HomeServerDownloads @Inject constructor(
     private val store: HomeServerStore,
     private val client: HomeServerClient,
     private val qobuz: QbdlxQobuzSource,
+    private val library: HomeServerLibrary,
 ) {
     /**
      * [TrackDownloadOutcome.SentToServer] when the server took the song, or null when the phone
      * should download it as usual: no server, the option off, or no Qobuz match. A server that
      * refuses is a failure, so the song is retried instead of quietly landing on the phone.
      */
+    /** Songs whose next Download goes to the phone ("Download to phone" in a song's menu). */
+    private val phoneOnce = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    fun downloadNextToPhone(title: String, artist: String) { phoneOnce += HomeServerLibrary.keyOf(title, artist) }
+
+    /** "Download to server" from a song's menu, whatever the Settings switch says. Null when sent, else why not. */
+    suspend fun sendNow(track: Track): String? {
+        if (!store.current().isConnected) return "Not signed in to a home server"
+        val match = runCatching { qobuz.matchCatalog(queryFor(track)) }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            .getOrNull()
+        if (match == null || match.id == 0L) return "Qobuz doesn't have this song"
+        if (!client.starQobuzSong(match.id)) return "Your server didn't take the song"
+        library.markSaved(track.title, track.artist)
+        return null
+    }
+
     suspend fun trySend(track: Track): TrackDownloadOutcome? {
+        if (phoneOnce.remove(HomeServerLibrary.keyOf(track.title, track.artist))) return null
         val cfg = store.current()
         if (!cfg.isConnected || !cfg.downloadToServer) return null
         val match = runCatching { qobuz.matchCatalog(queryFor(track)) }
@@ -36,6 +55,7 @@ class HomeServerDownloads @Inject constructor(
             return null
         }
         return if (client.starQobuzSong(match.id)) {
+            library.markSaved(track.title, track.artist)
             TrackDownloadOutcome.SentToServer("ext-qobuz-song-${match.id}")
         } else {
             TrackDownloadOutcome.Failed("The home server did not accept the song")

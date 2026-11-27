@@ -119,7 +119,7 @@ class HomeServerBackup @Inject constructor(
      * Replaces this phone's Stash with the server's backup: library, settings and logins. Null when
      * it worked (the app must then restart, [needsRestart]); else why not, with nothing changed.
      */
-    suspend fun restore(): String? = lock.withLock {
+    suspend fun restore(merge: Boolean = false): String? = lock.withLock {
         withContext(Dispatchers.IO) {
             val cfg = store.current()
             if (!cfg.isConnected) return@withContext "Not signed in to a home server"
@@ -148,6 +148,15 @@ class HomeServerBackup @Inject constructor(
                     }
                 }
                 if (!stash.exists()) return@withContext "The backup is incomplete"
+                if (merge) {
+                    // Merge: the backup's songs, playlists and likes join this phone's library, in place
+                    // and without a restart; settings stay this phone's. Logins are written now.
+                    backupManager.importDatabase(Uri.fromFile(stash), BackupImportScope.LIBRARY_MERGE).getOrElse {
+                        return@withContext "Couldn't merge: ${it.message}"
+                    }
+                    logins?.let { runCatching { loginVault.import(it) } }
+                    return@withContext null
+                }
                 backupManager.importDatabase(Uri.fromFile(stash), BackupImportScope.EVERYTHING_REPLACE).getOrElse {
                     return@withContext "Couldn't restore: ${it.message}"
                 }

@@ -25,7 +25,21 @@ class StashLoginVault @Inject constructor(
     private val qobuz: QbdlxCredentialStore,
     private val lastFm: LastFmSessionPreference,
     private val listenBrainz: com.stash.core.data.listenbrainz.ListenBrainzPreference,
+    private val cloudDao: com.stash.core.data.db.dao.CloudDao,
+    private val addons: com.stash.data.download.lossless.addon.EncryptedUserAddons,
 ) : LoginVault {
+
+    /** A cloud storage account's token, keyed as CloudTokenManager keys it (the restored database keeps the row ids). */
+    @Serializable data class Cloud(val key: String, val token: Token)
+    @Serializable data class Addon(
+        val manifestUrl: String, val token: String?, val enabled: Boolean, val kind: String,
+        val id: String?, val name: String?, val consent: Set<String>?, val addedAt: Long?,
+    )
+
+    private suspend fun cloudKeys(): List<String> = cloudDao.getAccounts().map { a ->
+        val provider = com.stash.core.model.CloudProvider.entries.firstOrNull { it.id == a.provider || it.name == a.provider }?.id ?: a.provider
+        "${provider}_${a.id}"
+    }
 
     @Serializable data class Token(val access: String, val refresh: String, val expires: Long, val scope: String)
     @Serializable data class User(val id: String, val name: String, val image: String? = null)
@@ -45,6 +59,8 @@ class StashLoginVault @Inject constructor(
         val lastFmKey: String? = null,
         val listenBrainzToken: String? = null,
         val listenBrainzSince: Long? = null,
+        val cloud: List<Cloud> = emptyList(),
+        val addons: List<Addon> = emptyList(),
     )
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
@@ -71,6 +87,12 @@ class StashLoginVault @Inject constructor(
             lastFmKey = lastFm.session.first()?.sessionKey,
             listenBrainzToken = listenBrainz.tokenNow(),
             listenBrainzSince = listenBrainz.connectedAtNow(),
+            cloud = runCatching { cloudKeys() }.getOrDefault(emptyList()).mapNotNull { key ->
+                runCatching { tokens.getCloudToken(key) }.getOrNull()?.let { Cloud(key, it.dto()) }
+            },
+            addons = runCatching { addons.loadedEntries() }.getOrDefault(emptyList()).map {
+                Addon(it.manifestUrl, it.token, it.enabled, it.kind.name, it.id, it.name, it.consent, it.addedAt)
+            },
         )
         return json.encodeToString(Logins.serializer(), logins).toByteArray()
     }
@@ -96,6 +118,19 @@ class StashLoginVault @Inject constructor(
             step("Qobuz") { l.qobuz?.let { qobuz.setUserCredential(it.token, it.appId, it.appSecret, it.email) } },
             step("Last.fm") { if (l.lastFmUser != null && l.lastFmKey != null) lastFm.save(LastFmSession(l.lastFmUser, l.lastFmKey)) },
             step("ListenBrainz") { l.listenBrainzToken?.let { listenBrainz.connect(it, l.listenBrainzSince ?: System.currentTimeMillis()) } },
+            step("Cloud storage") { l.cloud.forEach { tokens.saveCloudToken(it.key, it.token.model()) } },
+            step("Add-ons") {
+                l.addons.forEach { a ->
+                    addons.put(
+                        com.stash.core.addons.UserAddonEntry(
+                            manifestUrl = a.manifestUrl, token = a.token, enabled = a.enabled,
+                            kind = com.stash.core.addons.UserAddonKind.entries.firstOrNull { it.name == a.kind }
+                                ?: com.stash.core.addons.UserAddonKind.MANIFEST,
+                            id = a.id, name = a.name, consent = a.consent, addedAt = a.addedAt,
+                        ),
+                    )
+                }
+            },
         ).forEach { it() }
     }
 
