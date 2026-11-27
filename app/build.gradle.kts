@@ -141,11 +141,14 @@ abstract class SyncDebugNetworkConfigTask : DefaultTask() {
         val host = cleartextHost.get()
         // Plus SPEC.md 1.1's development hosts for add-ons: an add-on under `wrangler dev` on the
         // PC, reached over `adb reverse` (add-ons phase 2 phone runs). Debug builds only.
-        val hosts = (listOf(host).filter { it.isNotEmpty() } + listOf("127.0.0.1", "localhost")).distinct()
+        // Stash Home: the home server over Tailscale (its address and MagicDNS names), as in the
+        // main network_security_config.xml, which this generated debug config replaces.
+        val hosts = (listOf(host).filter { it.isNotEmpty() } + listOf("127.0.0.1", "localhost", "100.95.181.104")).distinct()
         val domain = """
     <domain-config cleartextTrafficPermitted="true">""" +
             hosts.joinToString("") { """
         <domain includeSubdomains="false">$it</domain>""" } + """
+        <domain includeSubdomains="true">ts.net</domain>
     </domain-config>"""
         val dir = outputDir.get().asFile.resolve("xml").apply { mkdirs() }
         dir.resolve("network_security_config_debug.xml").writeText(
