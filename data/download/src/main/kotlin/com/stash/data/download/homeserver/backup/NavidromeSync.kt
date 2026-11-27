@@ -29,6 +29,7 @@ class NavidromeSync @Inject constructor(
     private val database: StashDatabase,
     private val store: HomeServerStore,
     private val client: HomeServerClient,
+    private val activity: ActivityUploader,
 ) {
     @Serializable
     private data class State(
@@ -37,6 +38,8 @@ class NavidromeSync @Inject constructor(
         val starred: Set<String> = emptySet(),
         /** The last listening event sent as a play. */
         val lastPlayId: Long = 0,
+        /** The last listening event sent to the activity log (every play, whatever its source). */
+        val lastActivityId: Long = 0,
         /** "title|artist" to server song id, or "" for "not on the server" (asked again later). */
         val songIds: Map<String, String> = emptyMap(),
         /** Local playlist id to the server playlist's songs last sent, so unchanged ones aren't sent again. */
@@ -62,6 +65,26 @@ class NavidromeSync @Inject constructor(
                 val id = client.findOwned(artist, title, (durationMs / 1000).toInt())?.id
                 known[key] = id.orEmpty()
                 return id
+            }
+
+            // Every play, whatever it streamed from → the server's activity log (the family dashboard).
+            while (true) {
+                val plays = rows(
+                    "SELECT e.id, e.started_at, e.listened_ms, t.title, t.artist, t.album, t.duration_ms, " +
+                        "CASE WHEN t.file_path IS NOT NULL THEN 1 ELSE 0 END FROM listening_events e " +
+                        "JOIN tracks t ON t.id = e.track_id WHERE e.id > ${state.lastActivityId} " +
+                        "AND e.origin_device IS NULL ORDER BY e.id LIMIT 500",
+                ) {
+                    ActivityPlay(
+                        id = it.getLong(0), at = it.getLong(1), listenedMs = if (it.isNull(2)) null else it.getLong(2),
+                        title = it.getString(3), artist = it.getString(4), album = it.getString(5),
+                        durationMs = it.getLong(6), offline = it.getInt(7) == 1,
+                    )
+                }
+                if (plays.isEmpty()) break
+                if (!activity.send(cfg, plays)) { save(state); return@withContext "Activity not sent" }
+                state = state.copy(lastActivityId = plays.last().id)
+                save(state)
             }
 
             // Likes → favorites.

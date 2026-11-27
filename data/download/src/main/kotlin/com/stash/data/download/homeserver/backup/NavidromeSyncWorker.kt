@@ -31,7 +31,7 @@ class NavidromeSyncWorker @AssistedInject constructor(
         private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
         fun schedule(context: Context) {
-            val request = PeriodicWorkRequestBuilder<NavidromeSyncWorker>(1, TimeUnit.HOURS)
+            val request = PeriodicWorkRequestBuilder<NavidromeSyncWorker>(15, TimeUnit.MINUTES)
                 .setConstraints(constraints)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 2, TimeUnit.MINUTES)
                 .build()
