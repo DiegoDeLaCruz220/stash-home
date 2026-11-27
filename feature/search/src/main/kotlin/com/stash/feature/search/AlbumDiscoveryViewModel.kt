@@ -96,6 +96,8 @@ class AlbumDiscoveryViewModel @Inject constructor(
     private val streamingPreference: com.stash.core.data.prefs.StreamingPreference,
     val delegate: TrackActionsDelegate,
     val losslessPrefetcher: LosslessUrlPrefetcher,
+    private val homeServerDownloads: com.stash.data.download.homeserver.HomeServerDownloads,
+    private val homeServerStore: com.stash.data.download.homeserver.HomeServerStore,
 ) : ViewModel() {
 
     private val initialTitle: String = savedStateHandle["title"] ?: ""
@@ -260,6 +262,33 @@ class AlbumDiscoveryViewModel @Inject constructor(
      * downloads from skewing the batch.
      */
     fun onDownloadAllClicked() {
+        // Stash Home: with Download to server on, the whole album goes to the server in one
+        // request, by its Qobuz album id. A Qobuz album page has that id; a YouTube Music album
+        // gets it from its first song's Qobuz match. No match: the songs go one at a time below.
+        if (serverDownloads && !isPlaylist) {
+            viewModelScope.launch {
+                val sent = if (albumSource == AlbumSource.QOBUZ) {
+                    homeServerDownloads.sendAlbum(browseId)
+                } else {
+                    val first = _uiState.value.tracks.firstOrNull()
+                    first != null && homeServerDownloads.sendAlbumOf(
+                        artist = _uiState.value.hero.artist.ifBlank { first.artist },
+                        title = first.title,
+                        album = _uiState.value.hero.title,
+                        durationMs = (first.durationSeconds * 1000).toLong(),
+                    ) != null
+                }
+                if (sent) {
+                    _userMessages.tryEmit("Saving the album on your server")
+                } else if (!isNativeAlbum) {
+                    _uiState.value.tracks.filter { it.videoId !in delegate.downloadedIds.value }
+                        .forEach { delegate.downloadTrack(trackItemFor(it)) }
+                } else {
+                    _userMessages.tryEmit("Your server didn't take the album")
+                }
+            }
+            return
+        }
         // Download keys on videoId, which Qobuz tracks lack — download-by-id is
         // out of scope for Phase 1, so the action is a no-op for Qobuz albums
         // AND playlists (the screen also hides the button; this is the guard).
@@ -271,7 +300,14 @@ class AlbumDiscoveryViewModel @Inject constructor(
     }
 
     /** Whether download affordances should show — false for Qobuz albums (no videoId). */
-    val downloadSupported: Boolean get() = albumSource == AlbumSource.YOUTUBE || isPlaylist
+    val downloadSupported: Boolean get() = albumSource == AlbumSource.YOUTUBE || isPlaylist ||
+        (serverDownloads && albumSource == AlbumSource.QOBUZ)
+
+    /** Stash Home: Download goes to the home server (connected, and the setting on). */
+    private val serverDownloads: Boolean get() = homeServerConfig.value?.let { it.isConnected && it.downloadToServer } == true
+
+    private val homeServerConfig = homeServerStore.config
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /**
      * A YouTube Music playlist (Home's Moods & moments): videoId rows like an album, each song with its own artist

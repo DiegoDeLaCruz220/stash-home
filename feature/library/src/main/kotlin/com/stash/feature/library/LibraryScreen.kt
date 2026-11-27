@@ -406,6 +406,10 @@ fun LibraryScreen(
             SelectionAction("play_next", com.stash.core.ui.components.playNextLabel(listenRole, "Play next"), Icons.Default.PlaylistPlay) {
                 viewModel.playSelectedNext(selectedTracks); selection.clear()
             },
+            // Stash Home: a mix of songs that sound like these, from the home server.
+            SelectionAction("sonic_mix", "Sonic mix", Icons.Default.PlaylistPlay) {
+                viewModel.playSonicMix(selectedTracks); selection.clear()
+            },
             // Lands in the selection bar's More overflow (6 > 4) — by design.
             SelectionAction("upgrade_flac", "Upgrade to FLAC", Icons.Default.HighQuality) {
                 showFlacConfirm = true

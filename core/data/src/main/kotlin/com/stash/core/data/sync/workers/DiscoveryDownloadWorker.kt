@@ -388,6 +388,15 @@ class DiscoveryDownloadWorker @AssistedInject constructor(
                         result
                     }
                     is TrackDownloadOutcome.Deferred -> ItemResult.NOTHING
+                    is TrackDownloadOutcome.SentToServer -> {
+                        // Stash Home: saved on the home server, not the phone.
+                        fileReplacement.restoreKeptFile(trackEntity.id, trackEntity.filePath)
+                        val done = downloadQueueDao.completeIfInProgress(
+                            id = queueItem.id,
+                            completedAt = System.currentTimeMillis(),
+                        ) == 1
+                        if (done) ItemResult.COMPLETED else ItemResult.NOTHING
+                    }
                 }
             }
         }

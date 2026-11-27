@@ -66,6 +66,13 @@ class QbdlxQobuzSource @Inject constructor(
 
     override suspend fun rateLimitState(): RateLimitState = rateLimiter.stateOf(id)
 
+    /**
+     * The Qobuz track that best matches [query], from the tokenless catalog search alone.
+     * Needs no connected Qobuz account and fetches no file URL: the home-server download
+     * passes the ids on to the user's own server, which downloads with its own account.
+     */
+    suspend fun matchCatalog(query: TrackQuery): QbdlxTrack? = search(query, bypassRateLimit = true)?.first
+
     // ── Internals ───────────────────────────────────────────────────────
 
     private suspend fun resolveInternal(query: TrackQuery, bypassRateLimit: Boolean, requestedQuality: Int?): SourceResult? {

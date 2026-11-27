@@ -119,6 +119,8 @@ class StreamSourceRegistry internal constructor(
     private val addons: AddonStreamRungs? = null,
     /** The play order (add-ons phase 4 §2.8); null in hand-built tests (the automatic order). */
     private val playOrder: PlayOrder? = null,
+    /** Stash Home: the user's own server, asked first; null in hand-built tests (no server). */
+    private val homeServer: HomeServerStreams? = null,
 ) {
     @Inject
     constructor(
@@ -137,10 +139,11 @@ class StreamSourceRegistry internal constructor(
         availability: LosslessAvailability,
         addons: AddonStreamRungs,
         playOrder: PlayOrder,
+        homeServer: HomeServerStreams,
     ) : this(
         qbdlx, jiosaavn, youtube, streamingPreference,
         losslessSourceHealth, losslessPrefs, Dispatchers.IO, diagnosticsLog, tidal, losslessQuota,
-        qualityPolicy, cloudCopies, soundCloud, availability, addons, playOrder,
+        qualityPolicy, cloudCopies, soundCloud, availability, addons, playOrder, homeServer,
     )
 
     /** Where the chain line goes; tests read it. */
@@ -219,6 +222,8 @@ class StreamSourceRegistry internal constructor(
         // "Play my cloud copies first": the user's own lossless file, before any relay is asked.
         // A local lookup (no network), so it runs ahead of the single-flight and for look-aheads too.
         cloudCopy(track)?.let { return it }
+        // Stash Home: a song already saved on the user's own server plays from there.
+        homeServer?.find(track)?.let { return it }
         // Single-flight. A foreground tap and the next-up prefetch landing on the
         // same track within a few hundred ms each ran their OWN full resolver
         // chain: doubled calls to every source (including rate-limited search

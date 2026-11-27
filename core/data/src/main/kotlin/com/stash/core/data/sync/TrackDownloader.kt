@@ -26,6 +26,13 @@ sealed class TrackDownloadOutcome {
      * `LosslessRetryScheduler` (Task 9) own the re-attempt signal.
      */
     data object Deferred : TrackDownloadOutcome()
+
+    /**
+     * Stash Home: the song went to the user's home server instead of the phone. The server
+     * (octo-fiesta in front of Navidrome) downloads it from Qobuz into its own library. Nothing
+     * is written on the phone, so the track is not marked downloaded; its queue row completes.
+     */
+    data class SentToServer(val serverId: String) : TrackDownloadOutcome()
 }
 
 /**

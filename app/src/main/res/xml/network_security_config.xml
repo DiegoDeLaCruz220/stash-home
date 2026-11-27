@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
+    <!--
+        Stash Home: plain http only to the home server, over Tailscale. Tailscale encrypts the
+        traffic itself. Android matches these by exact name, so the server's Tailscale address
+        and MagicDNS names are listed; everything else stays https-only.
+    -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">100.95.181.104</domain>
+        <domain includeSubdomains="true">ts.net</domain>
+    </domain-config>
 </network-security-config>

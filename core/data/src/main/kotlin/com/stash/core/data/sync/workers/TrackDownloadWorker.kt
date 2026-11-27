@@ -1038,6 +1038,16 @@ class TrackDownloadWorker @AssistedInject constructor(
                                     deferredCount.incrementAndGet()
                                     Log.i(TAG, "Deferred (waiting for lossless): ${track.artist} - ${track.title}")
                                 }
+                                is TrackDownloadOutcome.SentToServer -> {
+                                    // Stash Home: saved on the home server, not the phone.
+                                    downloadQueueDao.completeIfInProgress(
+                                        id = queueItem.id,
+                                        completedAt = System.currentTimeMillis(),
+                                    )
+                                    fileReplacement.restoreKeptFile(queueItem.trackId, trackEntity.filePath)
+                                    downloadedCount.incrementAndGet()
+                                    Log.i(TAG, "Sent to home server (${outcome.serverId}): ${track.artist} - ${track.title}")
+                                }
                             }
                         } catch (ce: kotlinx.coroutines.CancellationException) {
                             // The song (Cancel on its row, Clear queue) or the whole worker
@@ -1416,6 +1426,11 @@ class TrackDownloadWorker @AssistedInject constructor(
                     TAG,
                     "Single-track mode: Deferred for queue ${entry.id} (lossless source unavailable)",
                 )
+            }
+            is TrackDownloadOutcome.SentToServer -> {
+                downloadQueueDao.completeIfInProgress(id = entry.id, completedAt = System.currentTimeMillis())
+                fileReplacement.restoreKeptFile(entry.trackId, track.filePath)
+                Log.i(TAG, "Single-track mode: sent to home server (${outcome.serverId}) for queue ${entry.id}")
             }
         }
         return Result.success()

@@ -119,6 +119,10 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var themePreference: ThemePreference
 
+    /** Stash Home: the sign-in screen shows until the home server is signed in to or skipped. */
+    @Inject
+    lateinit var homeServerStore: com.stash.data.download.homeserver.HomeServerStore
+
     @Inject
     lateinit var localImportCoordinator: LocalImportCoordinator
 
@@ -312,16 +316,26 @@ class MainActivity : AppCompatActivity() {
                     com.stash.core.ui.components.LocalListenTogetherHostName provides hostName,
                     LocalCreateTrackLink provides createTrackLink,
                 ) {
-                    StashScaffold(
-                        pendingDeepLink = pendingDeepLink.value,
-                        onDeepLinkConsumed = { pendingDeepLink.value = null },
-                        startTab = startTab,
-                        losslessNotices = losslessQuota.noticeEvents,
-                        tidyNotices = duplicateCleanupState.pendingNotice,
-                        onTidyNoticeShown = duplicateCleanupState::noticeShown,
-                        clipNotices = existingClipCheckState.pendingNotice,
-                        onClipNoticeShown = existingClipCheckState::noticeShown,
-                    )
+                    // Stash Home: null while the setting loads (nothing drawn for that instant).
+                    val signInSettled by homeServerStore.signInSettled.collectAsState(initial = null)
+                    val settledScope = androidx.compose.runtime.rememberCoroutineScope()
+                    when (signInSettled) {
+                        null -> Unit
+                        false -> com.stash.feature.settings.homeserver.HomeServerSignInScreen(
+                            onDone = { settledScope.launch { homeServerStore.settleSignIn() } },
+                            onSkip = { settledScope.launch { homeServerStore.settleSignIn() } },
+                        )
+                        true -> StashScaffold(
+                            pendingDeepLink = pendingDeepLink.value,
+                            onDeepLinkConsumed = { pendingDeepLink.value = null },
+                            startTab = startTab,
+                            losslessNotices = losslessQuota.noticeEvents,
+                            tidyNotices = duplicateCleanupState.pendingNotice,
+                            onTidyNoticeShown = duplicateCleanupState::noticeShown,
+                            clipNotices = existingClipCheckState.pendingNotice,
+                            onClipNoticeShown = existingClipCheckState::noticeShown,
+                        )
+                    }
                 }
             }
         }

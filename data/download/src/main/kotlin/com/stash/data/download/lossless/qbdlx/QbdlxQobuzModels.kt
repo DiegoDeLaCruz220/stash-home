@@ -32,7 +32,11 @@ data class QbdlxTrack(
 )
 
 @Serializable data class QbdlxPerformer(val name: String = "")
-@Serializable data class QbdlxAlbum(val image: QbdlxImage? = null, val title: String? = null)
+/**
+ * [id] is Qobuz's album id. It is a string on the wire ("0603497941032" or "xyz12abc"), so it is
+ * kept as one; the home-server download sends it on as `ext-qobuz-album-<id>`.
+ */
+@Serializable data class QbdlxAlbum(val image: QbdlxImage? = null, val title: String? = null, val id: String? = null)
 @Serializable data class QbdlxImage(val large: String? = null, val small: String? = null, val thumbnail: String? = null)
 
 // ── track/getFileUrl ───────────────────────────────────────────────────

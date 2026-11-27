@@ -71,6 +71,8 @@ fun SettingsLosslessSourcesScreen(
     val losslessToday by quotaViewModel.line.collectAsStateWithLifecycle()
 
     SettingsScaffold(title = stringResource(R.string.settings_lossless_sources_title), onBack = onBack, modifier = modifier) {
+        // Stash Home: the user's own server, first on the page.
+        com.stash.feature.settings.homeserver.HomeServerCard()
         GlassCard {
             Column(modifier = Modifier.fillMaxWidth()) {
                 // ROUTING block — one row per configured lossless path,

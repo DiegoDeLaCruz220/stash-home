@@ -120,7 +120,20 @@ class LibraryViewModel @Inject constructor(
     private val libraryScopePreference: com.stash.core.data.prefs.LibraryScopePreference? = null,
     /** Start radio from a song's menu (null in tests that don't need it). */
     private val radioStarter: com.stash.core.media.RadioStarter? = null,
+    /** Stash Home: a mix of songs that sound like the selected ones (null in tests). */
+    private val sonicMixer: com.stash.core.media.sonic.SonicMixer? = null,
 ) : ViewModel() {
+
+    /** Stash Home: play a mix built from the selected songs' sonic neighbors on the home server. */
+    fun playSonicMix(tracks: List<Track>) {
+        val mixer = sonicMixer ?: return
+        viewModelScope.launch {
+            runCatching { mixer.playMix(tracks) }
+                .onFailure { e -> if (e is CancellationException) throw e }
+                .getOrElse { "Couldn't build the mix" }
+                ?.let { _userMessages.tryEmit(it) }
+        }
+    }
 
     /** The playlist mirrors with Stash on the web: deleting it asks Everywhere / Only here (spec §2.4). */
     fun isMirrored(playlistId: Long): Boolean = mirror?.isMirrored(playlistId) == true

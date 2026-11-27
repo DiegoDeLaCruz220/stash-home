@@ -26,9 +26,15 @@ class TrackDownloaderImpl @Inject constructor(
     private val localFileOps: LocalFileOps,
     private val fileReplacement: TrackFileReplacement,
     private val cloudDownloader: com.stash.data.download.cloud.CloudTrackDownloader,
+    private val homeServer: com.stash.data.download.homeserver.HomeServerDownloads,
 ) : TrackDownloader {
 
     override suspend fun downloadTrack(track: Track, preResolvedUrl: String?): TrackDownloadOutcome {
+        // Stash Home: with a home server connected and "Download to server" on, the song is saved
+        // there, not on the phone. A song Qobuz doesn't have falls through to the phone download.
+        if (track.source != com.stash.core.model.MusicSource.CLOUD) {
+            homeServer.trySend(track)?.let { return it }
+        }
         // A cloud song (the user's own Dropbox / OneDrive file) is copied from their cloud as is;
         // it never enters DownloadManager's search / lossless / YouTube pipeline.
         val result = if (track.source == com.stash.core.model.MusicSource.CLOUD) {

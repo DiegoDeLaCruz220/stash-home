@@ -24,6 +24,8 @@ import javax.inject.Singleton
 class RadioStationGenerator @Inject constructor(
     private val lastFm: LastFmApiClient,
     private val yt: YTMusicApiClient,
+    /** Stash Home: AudioMuse-AI neighbors from the user's server, asked first for a song radio. */
+    private val sonic: SonicSimilarity = SonicSimilarity.None,
 ) {
     /** Start a station: returns the session + the first playable batch. */
     suspend fun start(seed: RadioSeed): Pair<RadioSession, List<Track>> = when (seed) {
@@ -237,6 +239,19 @@ class RadioStationGenerator @Inject constructor(
         videoId.takeIf(YouTubeVideoId::isValid)?.let { "https://i.ytimg.com/vi/$it/maxresdefault.jpg" }
 
     private suspend fun startSong(seed: RadioSeed.Song): Pair<RadioSession, List<Track>> {
+        // Stash Home: a station of songs that SOUND like the seed (AudioMuse-AI on the user's own
+        // server), nearest first, in that order; they play from the server. Without neighbors, the
+        // Last.fm station below.
+        val sonicNeighbors = runCatching { sonic.similarTo(seed.artist, seed.title, SONIC_POOL) }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            .getOrDefault(emptyList())
+        if (sonicNeighbors.isNotEmpty()) {
+            val pool = ArrayList<RadioCandidate>()
+            pool += RadioCandidate(seed.artist, seed.title, seed.ytVideoId, 1f)
+            sonicNeighbors.forEach { pool += RadioCandidate(it.artist, it.title, null, 1f) }
+            val session = RadioSession(seed, pool, mutableSetOf())
+            return session to drainBatch(session, FIRST_BATCH)
+        }
         val similar = lastFm.getSimilarTracks(seed.artist, seed.title, limit = NEIGHBOR_LIMIT)
             .getOrDefault(emptyList())
             .take(SONG_SIMILAR_POOL)
@@ -270,6 +285,8 @@ class RadioStationGenerator @Inject constructor(
         const val GROW_BATCH = 12
         const val WIDEN_THRESHOLD = 6
         const val SONG_SIMILAR_POOL = 40
+        /** Stash Home: sonic neighbors asked for a song radio. */
+        const val SONIC_POOL = 60
 
         /** Extra candidates resolved ahead of a batch, to cover typical misses. */
         const val RESOLVE_SLACK = 3

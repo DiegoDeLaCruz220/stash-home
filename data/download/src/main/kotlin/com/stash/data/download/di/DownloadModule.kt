@@ -28,6 +28,13 @@ abstract class DownloadModule {
     @Singleton
     abstract fun bindTrackDownloader(impl: TrackDownloaderImpl): TrackDownloader
 
+    /** Stash Home: song radio asks the home server's AudioMuse-AI analysis first. */
+    @Binds
+    @Singleton
+    abstract fun bindSonicSimilarity(
+        impl: com.stash.data.download.homeserver.HomeServerSonicSimilarity,
+    ): com.stash.core.data.radio.SonicSimilarity
+
     /**
      * Provides [QualityPreferencesManager] wherever [QualityPreference] is injected.
      */
