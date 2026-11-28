@@ -1,0 +1,41 @@
+{
+  "id": "I-003",
+  "kind": "feature",
+  "title": "Devices list on the phone",
+  "summary_plain": "The phone app has the same Devices button as the website: it lists every place you are signed in, shows what each is playing and through which headphones or speaker, and can move the music to another device or control it as a remote.",
+  "milestone": "M2",
+  "journeys": [
+    "J-005"
+  ],
+  "status": "planned",
+  "checks": [
+    {
+      "says": "The phone lists the website on the PC as a device while it is open, and the phone itself with its headphones name.",
+      "proof": "manual: phone with Bluetooth headphones and website open",
+      "expect": "both devices listed with output names; screenshot in dev/evidence/I-003/"
+    },
+    {
+      "says": "Moving playback from the phone to the PC carries on from the same spot on the PC and stops the phone.",
+      "proof": "manual: play on phone, choose PC",
+      "expect": "PC continues within two seconds of the spot"
+    },
+    {
+      "says": "The phone can pause, skip and change volume on the PC from the notification and the player.",
+      "proof": "manual",
+      "expect": "each control acts on the PC"
+    }
+  ],
+  "defaults": [],
+  "evidence": [],
+  "verified_by": "",
+  "decision": "",
+  "branch": "",
+  "merged": "",
+  "dates": {
+    "planned": "2026-11-27",
+    "started": "",
+    "proven": ""
+  },
+  "sensitive": false,
+  "notes": "Duplicate search: server side is server repo item I-006."
+}

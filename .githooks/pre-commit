@@ -1,0 +1,3 @@
+#!/bin/sh
+# dracari-devprocess: runs the process validator before every commit (written by devprocess install)
+exec sh "C:/Users/Diego/Documents/GitHub/dracari-devprocess/tools/githooks/pre-commit" "$@"

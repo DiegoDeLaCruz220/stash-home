@@ -1,0 +1,41 @@
+{
+  "id": "J-002",
+  "name": "Change my settings",
+  "actor": "Family member",
+  "goal": "The setting is saved on the server and used on every device.",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "status": "planned",
+  "milestone": "M1",
+  "entry": "/home/#/settings",
+  "steps": [
+    {
+      "n": 1,
+      "screen": "Home",
+      "user_does": "Opens Settings from the side bar",
+      "system_shows": "Settings with Playback, Downloads, Sources, Accounts, Look",
+      "click_target": "Settings in the side bar"
+    },
+    {
+      "n": 2,
+      "screen": "Settings",
+      "user_does": "Changes Stream quality to Hi-Res",
+      "system_shows": "A note: Saved, used on all your devices",
+      "click_target": "Stream quality choice"
+    }
+  ],
+  "mock": {
+    "name": "live-server",
+    "path": "dev/evidence/"
+  },
+  "items": [
+    "I-002"
+  ],
+  "related": [
+    "J-001",
+    "J-003"
+  ],
+  "notes": ""
+}

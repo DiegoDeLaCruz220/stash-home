@@ -1,0 +1,48 @@
+{
+  "id": "J-003",
+  "name": "Link Spotify and play my playlists",
+  "actor": "Family member",
+  "goal": "Their Spotify playlists are on the server and play.",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "status": "planned",
+  "milestone": "M1",
+  "entry": "/home/#/settings",
+  "steps": [
+    {
+      "n": 1,
+      "screen": "Settings, Accounts",
+      "user_does": "Presses Link Spotify and signs in to Spotify",
+      "system_shows": "Spotify linked, first sync running",
+      "click_target": "Link Spotify button"
+    },
+    {
+      "n": 2,
+      "screen": "Library, Playlists",
+      "user_does": "Opens Library, Playlists",
+      "system_shows": "Their Spotify playlists with covers",
+      "click_target": "Playlists tab"
+    },
+    {
+      "n": 3,
+      "screen": "Playlist",
+      "user_does": "Plays a playlist",
+      "system_shows": "Songs play; each is marked Server, Qobuz or YouTube",
+      "click_target": "Play button",
+      "branch": "A song nobody has: it is skipped with a note"
+    }
+  ],
+  "mock": {
+    "name": "live-server",
+    "path": "dev/evidence/"
+  },
+  "items": [
+    "I-002"
+  ],
+  "related": [
+    "J-002"
+  ],
+  "notes": ""
+}

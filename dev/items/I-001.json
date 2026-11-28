@@ -1,0 +1,46 @@
+{
+  "id": "I-001",
+  "kind": "feature",
+  "title": "Dracari Music name and look in the phone app",
+  "summary_plain": "The phone app is called Dracari Music, has the Dracari mark as its icon, and uses the Dracari ember orange and the Outfit typeface everywhere. It installs next to the old Stash app instead of replacing it, so it is easy to tell which one is open.",
+  "milestone": "M1",
+  "journeys": [
+    "J-001"
+  ],
+  "status": "planned",
+  "checks": [
+    {
+      "says": "The app shows as Dracari Music with the Dracari mark on the home screen and in the app list.",
+      "proof": "grep -rn \"app_name\" app/src/main/res/values/strings.xml",
+      "expect": "app_name is Dracari Music"
+    },
+    {
+      "says": "Buttons, switches, the playing song and the player bar use the ember orange; no purple or cyan from the old look is left.",
+      "proof": "grep -rniE \"8B5CF6|06B6D4|7C3AED|A78BFA\" --include=*.kt core feature app",
+      "expect": "no matches"
+    },
+    {
+      "says": "All text uses the Outfit typeface.",
+      "proof": "grep -rn \"Outfit\" core/ui/src/main",
+      "expect": "the app font family is Outfit"
+    },
+    {
+      "says": "The app builds, and the Home, Library, Search, Settings and Now playing screens open on the phone without crashing.",
+      "proof": "bash -c \"./gradlew.bat assembleDebug --no-daemon -q\"",
+      "expect": "build succeeds; screenshots of the five screens in dev/evidence/I-001/"
+    }
+  ],
+  "defaults": [],
+  "evidence": [],
+  "verified_by": "",
+  "decision": "",
+  "branch": "",
+  "merged": "",
+  "dates": {
+    "planned": "2026-11-27",
+    "started": "",
+    "proven": ""
+  },
+  "sensitive": false,
+  "notes": "Duplicate search: no items yet. Colour, copy and icon change, built as a small change with a result review after."
+}

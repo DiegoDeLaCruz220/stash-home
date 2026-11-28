@@ -1,0 +1,10 @@
+{
+  "kind": "app",
+  "gate": "bash -c \"export JAVA_HOME=/c/Users/Diego/AppData/Local/Programs/Microsoft/jdk-17.0.10.7-hotspot; ./gradlew.bat assembleDebug testDebugUnitTest --no-daemon -q\"",
+  "gate_report": "dev/gate_report.json",
+  "protected_paths": ["local.properties", "*.jks", "*.keystore"],
+  "evidence_sources": ["dev/evidence/"],
+  "models": { "default": "claude-sonnet-5-5", "escalate": "claude-opus-5-5", "never": ["fable"] },
+  "verifier": "per_batch",
+  "devprocess_home": "C:/Users/Diego/Documents/GitHub/dracari-devprocess"
+}

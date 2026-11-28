@@ -1,0 +1,40 @@
+{
+  "id": "J-004",
+  "name": "Play a mix made for me",
+  "actor": "Family member",
+  "goal": "A mix of songs they like plays.",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "status": "planned",
+  "milestone": "M1",
+  "entry": "/home/",
+  "steps": [
+    {
+      "n": 1,
+      "screen": "Home",
+      "user_does": "Looks at Made for you",
+      "system_shows": "Daily mixes, a discovery mix and sonic radios with covers",
+      "click_target": "A mix tile"
+    },
+    {
+      "n": 2,
+      "screen": "Mix",
+      "user_does": "Presses Play",
+      "system_shows": "The mix plays in the player bar",
+      "click_target": "Play button"
+    }
+  ],
+  "mock": {
+    "name": "live-server",
+    "path": "dev/evidence/"
+  },
+  "items": [
+    "I-002"
+  ],
+  "related": [
+    "J-001"
+  ],
+  "notes": ""
+}

@@ -1,0 +1,43 @@
+{
+  "id": "I-002",
+  "kind": "feature",
+  "title": "Phone app uses the server for settings, mixes and Spotify",
+  "summary_plain": "The phone app reads and writes each person's settings on the server, shows the server's mixes, and shows the Spotify playlists the server keeps, so the phone, the website and any other device always agree. Without the server the phone keeps working with what it last had and catches up when the server is back.",
+  "milestone": "M1",
+  "journeys": [
+    "J-002",
+    "J-003",
+    "J-004"
+  ],
+  "status": "planned",
+  "checks": [
+    {
+      "says": "A setting changed on the website is in effect on the phone after the next sync.",
+      "proof": "bash -c \"./gradlew.bat :data:download:testDebugUnitTest --tests *ServerSettingsSyncTest*\"",
+      "expect": "tests pass"
+    },
+    {
+      "says": "With the server switched off, the phone still plays, still changes settings, and sends the changes when the server is back.",
+      "proof": "bash -c \"./gradlew.bat :data:download:testDebugUnitTest --tests *ServerSettingsOfflineTest*\"",
+      "expect": "tests pass"
+    },
+    {
+      "says": "The phone's Home shows the same mixes as the website Home for the same person.",
+      "proof": "manual: same account on phone and website",
+      "expect": "the mix names match; screenshots in dev/evidence/I-002/"
+    }
+  ],
+  "defaults": [],
+  "evidence": [],
+  "verified_by": "",
+  "decision": "",
+  "branch": "",
+  "merged": "",
+  "dates": {
+    "planned": "2026-11-27",
+    "started": "",
+    "proven": ""
+  },
+  "sensitive": false,
+  "notes": "Duplicate search: the phone already backs up its data to the server and sends plays and likes (built before the process). This makes the server the source for settings, mixes and Spotify. Server side: server repo items I-002, I-003, I-005."
+}

@@ -1,0 +1,41 @@
+{
+  "id": "J-001",
+  "name": "Open Dracari Music and sign in",
+  "actor": "Family member",
+  "goal": "They are signed in and see their own Home.",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "status": "planned",
+  "milestone": "M1",
+  "entry": "/home/",
+  "steps": [
+    {
+      "n": 1,
+      "screen": "Sign in",
+      "user_does": "Opens Dracari Music",
+      "system_shows": "The Dracari mark, Sign in, username and password",
+      "click_target": "Username field"
+    },
+    {
+      "n": 2,
+      "screen": "Sign in",
+      "user_does": "Types their name and password and presses Sign in",
+      "system_shows": "Their Home with their mixes and recent plays",
+      "click_target": "Sign in button",
+      "branch": "Wrong password: a plain note under the form, nothing else changes"
+    }
+  ],
+  "mock": {
+    "name": "live-server",
+    "path": "dev/evidence/"
+  },
+  "items": [
+    "I-001"
+  ],
+  "related": [
+    "J-002"
+  ],
+  "notes": ""
+}

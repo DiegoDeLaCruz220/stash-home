@@ -1,0 +1,48 @@
+{
+  "id": "J-005",
+  "name": "Move my music to another device",
+  "actor": "Family member",
+  "goal": "The music keeps playing on the device they chose.",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "status": "planned",
+  "milestone": "M2",
+  "entry": "player bar",
+  "steps": [
+    {
+      "n": 1,
+      "screen": "Player bar",
+      "user_does": "Presses the Devices button",
+      "system_shows": "A list: This browser (PC speakers), Galaxy S23 (Galaxy Buds), each with what it plays",
+      "click_target": "Devices button, right of the player bar"
+    },
+    {
+      "n": 2,
+      "screen": "Devices",
+      "user_does": "Picks the phone",
+      "system_shows": "The PC stops; the player bar says Playing on Galaxy S23; the phone carries on from the same spot",
+      "click_target": "The phone row",
+      "branch": "The phone went away: a note says it is not reachable, the PC keeps playing"
+    },
+    {
+      "n": 3,
+      "screen": "Player bar",
+      "user_does": "Presses pause on the PC",
+      "system_shows": "The phone pauses",
+      "click_target": "Pause button"
+    }
+  ],
+  "mock": {
+    "name": "live-server",
+    "path": "dev/evidence/"
+  },
+  "items": [
+    "I-003"
+  ],
+  "related": [
+    "J-001"
+  ],
+  "notes": ""
+}
