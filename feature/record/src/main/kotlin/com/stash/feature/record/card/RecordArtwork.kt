@@ -39,10 +39,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
 import com.stash.core.ui.ambient.rememberReducedMotion
-import com.stash.core.ui.theme.StashCyanDark
+import com.stash.core.ui.theme.StashAmberDark
 import com.stash.core.ui.theme.StashElevatedSurface
-import com.stash.core.ui.theme.StashPurple
-import com.stash.core.ui.theme.StashPurpleDark
+import com.stash.core.ui.theme.StashEmber
+import com.stash.core.ui.theme.StashEmberDark
 
 /** One of the sleeve's albums: its cover when there is one, else a placeholder coloured from its name. */
 internal data class SleeveTile(val seed: String, val cover: String?)
@@ -61,7 +61,7 @@ private val EaseOutExpo = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 
 private val DiscBlack = Color(0xFF0B0A10)
 private val Groove = Color(0xFF17141F)
-private val SleevePurple = Color(0xFF2E1B6E)
+private val SleeveEmber = Color(0xFF47100C)
 
 /**
  * The record graphic (stash-player RecordArt.svelte): a disc with grooves that slides out of its sleeve with a turn, once
@@ -130,7 +130,7 @@ internal fun RecordArtwork(sleeve: List<SleeveTile>?, label: String?, modifier: 
                     .align(Alignment.Center)
                     .size(disc * 0.38f)
                     .clip(CircleShape)
-                    .background(StashPurple)
+                    .background(StashEmber)
                     .background(
                         Brush.radialGradient(
                             listOf(Color.White.copy(alpha = 0.25f), Color.Transparent),
@@ -172,7 +172,7 @@ private fun BlankSleeve() {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.linearGradient(listOf(StashPurpleDark, SleevePurple)))
+            .background(Brush.linearGradient(listOf(StashEmberDark, SleeveEmber)))
             .background(
                 Brush.radialGradient(
                     listOf(Color.White.copy(alpha = 0.16f), Color.Transparent),
@@ -223,6 +223,6 @@ internal fun Placeholder(seed: String, modifier: Modifier = Modifier) {
     Box(modifier.background(Brush.linearGradient(listOf(tint, StashElevatedSurface))))
 }
 
-private val SEEDS = listOf(StashPurpleDark, StashCyanDark, SleevePurple, Color(0xFF5B3FA8), Color(0xFF1E4B66), Color(0xFF3A2466))
+private val SEEDS = listOf(StashEmberDark, StashAmberDark, SleeveEmber, Color(0xFF7C1E18), Color(0xFF433F3C), Color(0xFF2A2725))
 
 private const val DISC_MS = 1100

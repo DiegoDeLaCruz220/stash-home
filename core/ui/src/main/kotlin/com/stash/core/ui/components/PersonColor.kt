@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
  * reactions and picks all wear it, in the room and on Community's cards alike.
  */
 val PERSON_COLORS = listOf(
-    Color(0xFFA78BFA), Color(0xFFF472B6), Color(0xFF22D3EE), Color(0xFFFBBF24),
+    Color(0xFFF87171), Color(0xFFF472B6), Color(0xFF38BDF8), Color(0xFFFBBF24),
     Color(0xFF34D399), Color(0xFFFB923C), Color(0xFF60A5FA), Color(0xFFA3E635),
 )
 

@@ -48,7 +48,7 @@ fun DayOfWeekPanel(
             Text(
                 text = stringResource(R.string.sync_schedule_repeat_on),
                 style = MaterialTheme.typography.labelSmall,
-                color = StashTheme.extendedColors.purpleLight,
+                color = StashTheme.extendedColors.emberLight,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(8.dp))

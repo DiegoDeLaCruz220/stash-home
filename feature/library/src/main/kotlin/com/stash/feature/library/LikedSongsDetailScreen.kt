@@ -532,7 +532,7 @@ private fun LikedSongsHeader(
                     Brush.linearGradient(
                         colors = listOf(
                             MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
-                            extendedColors.purpleDark.copy(alpha = 0.4f),
+                            extendedColors.emberDark.copy(alpha = 0.4f),
                             MaterialTheme.colorScheme.background,
                         ),
                     ),

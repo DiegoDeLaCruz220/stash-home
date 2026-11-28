@@ -35,7 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.stash.core.ui.theme.StashPurple
+import com.stash.core.ui.theme.StashEmber
 import com.stash.core.ui.theme.StashTextPrimary
 import com.stash.core.ui.theme.StashTextSecondary
 import com.stash.feature.record.archive.RecordSource
@@ -110,7 +110,7 @@ private fun SourceSwitch(source: RecordSource, on: Boolean, plays: Int, last: Bo
 
 /** The dot: the accent when on, a ring when off. */
 private fun Modifier.dot(on: Boolean): Modifier =
-    if (on) background(StashPurple, CircleShape) else border(1.5.dp, StashTextSecondary, CircleShape)
+    if (on) background(StashEmber, CircleShape) else border(1.5.dp, StashTextSecondary, CircleShape)
 
 private fun TextStyle.tabular(): TextStyle = copy(fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum")
 

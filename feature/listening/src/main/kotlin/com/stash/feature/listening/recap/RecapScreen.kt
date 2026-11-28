@@ -115,9 +115,9 @@ import com.stash.core.ui.share.ShareImage
 import com.stash.core.ui.theme.LocalStashColors
 import com.stash.core.ui.theme.StashDarkColorScheme
 import com.stash.core.ui.theme.StashExtendedColorsDark
-import com.stash.core.ui.theme.StashPurple
-import com.stash.core.ui.theme.StashPurpleDark
-import com.stash.core.ui.theme.StashPurpleLight
+import com.stash.core.ui.theme.StashEmber
+import com.stash.core.ui.theme.StashEmberDark
+import com.stash.core.ui.theme.StashEmberLight
 import com.stash.core.ui.theme.StashTypography
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -134,7 +134,7 @@ private const val TAG = "RecapScreen"
 private val RecapBase = Color(0xFF07070D)
 
 /** Stash purple, for a card without a cover. */
-private val BrandColors = CardColors(accent = StashPurpleLight, glow = StashPurple, deep = StashPurpleDark)
+private val BrandColors = CardColors(accent = StashEmberLight, glow = StashEmber, deep = StashEmberDark)
 
 /** A press held this long pauses the story. */
 private const val HOLD_MS = 220L

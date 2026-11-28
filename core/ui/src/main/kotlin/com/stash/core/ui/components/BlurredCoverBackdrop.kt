@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.stash.core.ui.theme.StashBackground
-import com.stash.core.ui.theme.StashPurpleDark
+import com.stash.core.ui.theme.StashEmberDark
 import com.stash.core.ui.util.ArtSizeInterceptor
 
 /**
@@ -47,7 +47,7 @@ fun BlurredCoverBackdrop(model: Any?, modifier: Modifier = Modifier) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Brush.linearGradient(listOf(StashPurpleDark, StashBackground))),
+                    .background(Brush.linearGradient(listOf(StashEmberDark, StashBackground))),
             )
         }
         // Scrim: darker on the left where the text sits, so it stays legible.

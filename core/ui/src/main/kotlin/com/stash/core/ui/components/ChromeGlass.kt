@@ -79,8 +79,8 @@ object ChromeGlassDefaults {
     /** --bar-ring on dark: white at 10 %. */
     val RingDark = Color.White.copy(alpha = 0.10f)
 
-    /** --bar-ring on light: #7c3aed at 14 %. */
-    val RingLight = Color(0xFF7C3AED).copy(alpha = 0.14f)
+    /** --bar-ring on light: ember (#b71c0e) at 14 %. */
+    val RingLight = Color(0xFFB71C0E).copy(alpha = 0.14f)
 
     /** Below API 31 (no blur): the surface, nearly opaque. */
     const val FALLBACK_ALPHA = 0.95f

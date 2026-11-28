@@ -71,11 +71,11 @@ fun SyncHeroCard(
     modifier: Modifier = Modifier,
 ) {
     val purple = MaterialTheme.colorScheme.primary
-    val cyan = StashTheme.extendedColors.cyan
+    val amber = StashTheme.extendedColors.amber
     val gradient = Brush.linearGradient(
         colors = listOf(
             purple.copy(alpha = 0.18f),
-            cyan.copy(alpha = 0.08f),
+            amber.copy(alpha = 0.08f),
         ),
     )
 
@@ -99,7 +99,7 @@ fun SyncHeroCard(
                     Text(
                         text = stringResource(R.string.sync_hero_last_sync),
                         style = MaterialTheme.typography.labelSmall,
-                        color = StashTheme.extendedColors.purpleLight,
+                        color = StashTheme.extendedColors.emberLight,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Spacer(Modifier.height(2.dp))
@@ -135,7 +135,7 @@ fun SyncHeroCard(
                     Text(
                         text = stringResource(R.string.sync_hero_download),
                         style = MaterialTheme.typography.labelSmall,
-                        color = StashTheme.extendedColors.purpleLight,
+                        color = StashTheme.extendedColors.emberLight,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
