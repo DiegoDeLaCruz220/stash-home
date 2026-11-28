@@ -1,0 +1,58 @@
+{
+  "id": "I-004",
+  "kind": "feature",
+  "title": "Every screen fits Dracari Music",
+  "summary_plain": "Every screen, menu, message and setting in the phone app is checked one by one. Anything that still talks about Stash, about data staying only on this phone, or about features that the server now does is changed to match Dracari Music or removed. Wherever you can download a song, album or playlist you can choose the server or the phone.",
+  "milestone": "M1",
+  "journeys": [
+    "J-001"
+  ],
+  "status": "building",
+  "checks": [
+    {
+      "says": "No screen, message, notification or setting in any language says Stash.",
+      "proof": "grep -rniE \"stash\" --include=strings.xml app core feature data; and a grep of user-facing Kotlin string literals",
+      "expect": "no user-visible matches; remaining matches are code names only, listed in the audit"
+    },
+    {
+      "says": "No purple from the old look is left anywhere, including the record on Home, artwork placeholders and drawables.",
+      "proof": "grep -rniE \"8B5CF6|7C3AED|A78BFA|6D28D9|purple|violet\" app core feature data --include=*.kt --include=*.xml",
+      "expect": "no matches"
+    },
+    {
+      "says": "Text that says data stays on this phone or is never uploaded is changed where the data now goes to the home server, and kept only where it is still true.",
+      "proof": "dev/log/I-004/screen-audit.md",
+      "expect": "every such sentence listed with keep, change or remove and why"
+    },
+    {
+      "says": "Every download button (song, album, playlist, mix, liked songs) offers Download to server and Download to phone when signed in to the server.",
+      "proof": "dev/log/I-004/screen-audit.md + build",
+      "expect": "each download entry point listed with its new behaviour; assembleDebug passes"
+    },
+    {
+      "says": "Every screen is listed in the audit with what it shows and what was kept, changed or removed.",
+      "proof": "dev/log/I-004/screen-audit.md",
+      "expect": "one row per screen and sheet"
+    }
+  ],
+  "defaults": [
+    {
+      "choice": "What happens to features the server now does (cloud backup to Google Drive, Stash web-player linking, supporter/donate)",
+      "taken": "Removed or pointed at the home server; Stash project links and donations removed",
+      "why": "Diego: the app must not reference Stash anywhere; only relevant Dracari Music things stay",
+      "decision": ""
+    }
+  ],
+  "evidence": [],
+  "verified_by": "",
+  "decision": "",
+  "branch": "I-004",
+  "merged": "",
+  "dates": {
+    "planned": "2026-11-27",
+    "started": "2026-11-27",
+    "proven": ""
+  },
+  "sensitive": false,
+  "notes": "From Diego 2026-11-27 (screenshots of the Home record and Library & Storage): \"App musnt reference stash anywhere. Still a bunch of outdated things on this is store don this device only etc. We need to go page by page, vuew by view. Nad make sure its still relevant to dracari music. If not it goes or is modified. Where is the download button i sitll only see download local button.\" Duplicate search: extends I-001 (look and name), which changed only colours, font, icon and English app-name copy."
+}
