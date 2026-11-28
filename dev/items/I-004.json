@@ -7,7 +7,7 @@
   "journeys": [
     "J-001"
   ],
-  "status": "building",
+  "status": "hold",
   "checks": [
     {
       "says": "No screen, message, notification or setting in any language says Stash.",
@@ -54,5 +54,6 @@
     "proven": ""
   },
   "sensitive": false,
-  "notes": "From Diego 2026-11-27 (screenshots of the Home record and Library & Storage): \"App musnt reference stash anywhere. Still a bunch of outdated things on this is store don this device only etc. We need to go page by page, vuew by view. Nad make sure its still relevant to dracari music. If not it goes or is modified. Where is the download button i sitll only see download local button.\" Duplicate search: extends I-001 (look and name), which changed only colours, font, icon and English app-name copy."
+  "notes": "From Diego 2026-11-27 (screenshots of the Home record and Library & Storage): \"App musnt reference stash anywhere. Still a bunch of outdated things on this is store don this device only etc. We need to go page by page, vuew by view. Nad make sure its still relevant to dracari music. If not it goes or is modified. Where is the download button i sitll only see download local button.\" Duplicate search: extends I-001 (look and name), which changed only colours, font, icon and English app-name copy.",
+  "hold_reason": "D-002: the phone app becomes a shell around the web app; this work moves to the web app (server repo I-007) and the shell (server repo I-008). Stopped work is kept on branch I-004."
 }

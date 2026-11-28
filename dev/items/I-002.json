@@ -9,7 +9,7 @@
     "J-003",
     "J-004"
   ],
-  "status": "planned",
+  "status": "hold",
   "checks": [
     {
       "says": "A setting changed on the website is in effect on the phone after the next sync.",
@@ -39,5 +39,6 @@
     "proven": ""
   },
   "sensitive": false,
-  "notes": "Duplicate search: the phone already backs up its data to the server and sends plays and likes (built before the process). This makes the server the source for settings, mixes and Spotify. Server side: server repo items I-002, I-003, I-005."
+  "notes": "Duplicate search: the phone already backs up its data to the server and sends plays and likes (built before the process). This makes the server the source for settings, mixes and Spotify. Server side: server repo items I-002, I-003, I-005.",
+  "hold_reason": "D-002: the phone app becomes a shell around the web app; this work moves to the web app (server repo I-007) and the shell (server repo I-008). Stopped work is kept on branch I-002."
 }

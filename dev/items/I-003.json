@@ -7,7 +7,7 @@
   "journeys": [
     "J-005"
   ],
-  "status": "planned",
+  "status": "hold",
   "checks": [
     {
       "says": "The phone lists the website on the PC as a device while it is open, and the phone itself with its headphones name.",
@@ -37,5 +37,6 @@
     "proven": ""
   },
   "sensitive": false,
-  "notes": "Duplicate search: server side is server repo item I-006."
+  "notes": "Duplicate search: server side is server repo item I-006.",
+  "hold_reason": "D-002: the phone app becomes a shell around the web app; this work moves to the web app (server repo I-007) and the shell (server repo I-008). Stopped work is kept on branch I-003."
 }
