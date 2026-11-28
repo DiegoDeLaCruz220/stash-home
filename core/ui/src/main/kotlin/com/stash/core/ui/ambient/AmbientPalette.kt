@@ -64,9 +64,9 @@ data class AmbientPalette(
          * app (D9, 2026-11-01); the web player follows in phase 2.
          */
         val Default = AmbientPalette(
-            dom = Color(0xFF3D3D3D),
-            vib = Color(0xFF808080),
-            mut = Color(0xFF454545),
+            dom = Color(0xFF3B2D28),
+            vib = Color(0xFFEF4C00),
+            mut = Color(0xFF2F2926),
             key = "default",
             textDark = DefaultTextDark,
             textLight = DefaultTextLight,

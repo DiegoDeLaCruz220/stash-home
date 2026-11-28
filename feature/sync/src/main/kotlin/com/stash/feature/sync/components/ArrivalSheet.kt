@@ -147,7 +147,7 @@ private fun ArrivalOption(
             .fillMaxWidth()
             .clip(shape)
             .background(if (selected) primary.copy(alpha = 0.16f) else StashTheme.extendedColors.glassBackground)
-            .then(if (selected) Modifier.border(2.dp, StashTheme.extendedColors.purpleLight, shape) else Modifier)
+            .then(if (selected) Modifier.border(2.dp, StashTheme.extendedColors.emberLight, shape) else Modifier)
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -170,7 +170,7 @@ private fun ArrivalOption(
                         color = Color(0xFF1A1033),
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .background(StashTheme.extendedColors.purpleLight)
+                            .background(StashTheme.extendedColors.emberLight)
                             .padding(horizontal = 8.dp, vertical = 3.dp),
                     )
                 }
@@ -221,7 +221,7 @@ private fun PhoneArt() {
         Icon(
             imageVector = Icons.Filled.ArrowDownward,
             contentDescription = null,
-            tint = StashTheme.extendedColors.cyan,
+            tint = StashTheme.extendedColors.amber,
             modifier = Modifier.size(20.dp),
         )
     }

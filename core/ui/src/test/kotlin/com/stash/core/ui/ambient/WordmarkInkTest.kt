@@ -74,6 +74,6 @@ class WordmarkInkTest {
         assertEquals(21.0, contrastRatio(Color.White, Color.Black), 0.01)
         assertEquals(1.0, contrastRatio(Color(0xFF777777), Color(0xFF777777)), 0.0001)
         // symmetric
-        assertEquals(contrastRatio(Color.White, Color(0xFF8B5CF6)), contrastRatio(Color(0xFF8B5CF6), Color.White), 0.0001)
+        assertEquals(contrastRatio(Color.White, Color(0xFFEF4C00)), contrastRatio(Color(0xFFEF4C00), Color.White), 0.0001)
     }
 }

@@ -23,17 +23,17 @@
     <string name="play_on_this_phone">This phone</string>
     <string name="play_on_browsers">Browsers</string>
     <string name="play_on_computers">Computers</string>
-    <string name="play_on_computer_not_open">Open Stash on that computer to play there</string>
+    <string name="play_on_computer_not_open">Open Dracari Music on that computer to play there</string>
     <string name="play_on_computer_volume">Computer volume</string>
     <string name="play_on_computer_note">The computer keeps the queue: what you play, add or reorder here goes to it, and it plays on when this phone is closed.</string>
-    <string name="play_on_computer_unavailable">Stash isn\'t open on that computer any more.</string>
+    <string name="play_on_computer_unavailable">Dracari Music isn\'t open on that computer any more.</string>
     <string name="play_on_speakers">Speakers</string>
     <!-- A browser row's line. -->
     <string name="play_on_browser_ready">Ready</string>
     <!-- %1$s: the song the browser plays now (picking it plays this phone's music instead). -->
     <string name="play_on_browser_playing">Playing %1$s</string>
-    <string name="play_on_browser_needs_click">Click the Stash tab once first</string>
-    <string name="play_on_browser_reload">Reload the Stash tab to play there</string>
+    <string name="play_on_browser_needs_click">Click the Dracari Music tab once first</string>
+    <string name="play_on_browser_reload">Reload the Dracari Music tab to play there</string>
     <string name="play_on_browser_not_open">Open play.stashfm.app to play there</string>
     <!-- The browser playing this phone's music, in the sheet and on Now Playing. %1$s: the browser. -->
     <string name="play_on_playing_on">Playing on %1$s</string>
@@ -42,7 +42,7 @@
     <string name="play_on_connecting_to">Connecting to %1$s…</string>
     <!-- %1$s: the browser's app ("Chrome"). -->
     <string name="play_on_reconnecting">Reconnecting to %1$s…</string>
-    <string name="play_on_click_tab">Click the Stash tab once in %1$s</string>
+    <string name="play_on_click_tab">Click the Dracari Music tab once in %1$s</string>
     <string name="play_on_browser_volume">Browser volume</string>
     <string name="play_on_browser_note">The browser plays with its own sound settings: its equalizer and crossfade apply, not this phone\'s.</string>
     <!-- The v1 remote sheet's row for a browser that can play this phone's queue. -->
@@ -91,8 +91,8 @@
          host can't play, whether a guest added it or the host approved it. -->
     <string name="listen_guests_add_offline_hint">You\'re Offline: songs you haven\'t downloaded will be skipped</string>
     <!-- A guest's Session sheet when the host's app is older than guest adds. %1$s: the host's name. -->
-    <string name="listen_host_needs_update">%1$s\'s Stash needs an update to let you add songs</string>
-    <string name="listen_host_needs_update_unnamed">The host\'s Stash needs an update to let you add songs</string>
+    <string name="listen_host_needs_update">%1$s\'s Dracari Music needs an update to let you add songs</string>
+    <string name="listen_host_needs_update_unnamed">The host\'s Dracari Music needs an update to let you add songs</string>
     <!-- The chip on Now Playing for everyone but the adder. %1$s: who added; %2$s: the song. -->
     <string name="listen_added_song">%1$s added %2$s</string>
     <!-- %1$s: who added; %2$d: how many songs. -->
@@ -178,7 +178,7 @@
     <string name="room_end">End session</string>
     <string name="room_share">Share station</string>
     <!-- The message sent when you share the station you\'re listening to. %1$s: its name; %2$s: its link -->
-    <string name="room_share_text">Tune in to %1$s on Stash: %2$s</string>
+    <string name="room_share_text">Tune in to %1$s on Dracari Music: %2$s</string>
     <string name="room_about">About this station</string>
     <!-- %1$s: the name the host goes by -->
     <string name="room_about_host">Hosted by %1$s</string>
@@ -366,9 +366,9 @@
     <string name="dj_state_waiting">Waiting</string>
     <string name="dj_take_back">Take back</string>
     <string name="dj_search_hint">Search your library</string>
-    <string name="dj_search_none">Nothing in your library matches. Search anywhere in Stash and choose Request.</string>
+    <string name="dj_search_none">Nothing in your library matches. Search anywhere in Dracari Music and choose Request.</string>
     <!-- %1$d: how many can wait; %2$s: the host\'s name -->
-    <string name="dj_request_foot">Up to %1$d waiting at a time. When %2$s plays yours, the room sees your name on it. You can also request from any song in Stash.</string>
+    <string name="dj_request_foot">Up to %1$d waiting at a time. When %2$s plays yours, the room sees your name on it. You can also request from any song in Dracari Music.</string>
     <string name="dj_request_full">You have %1$d waiting. You can request more when one is answered.</string>
     <string name="dj_requests_title">Requests</string>
     <plurals name="dj_requests_waiting">

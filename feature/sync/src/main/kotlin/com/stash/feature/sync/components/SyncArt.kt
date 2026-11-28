@@ -373,7 +373,7 @@ internal fun SaveCircle(
     onToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val cyan = StashTheme.extendedColors.cyan
+    val amber = StashTheme.extendedColors.amber
     Box(
         modifier = modifier
             .size(44.dp)
@@ -390,7 +390,7 @@ internal fun SaveCircle(
                 .size(28.dp)
                 .clip(CircleShape)
                 .then(
-                    if (saved) Modifier.background(cyan)
+                    if (saved) Modifier.background(amber)
                     else Modifier.border(1.5.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f), CircleShape),
                 ),
             contentAlignment = Alignment.Center,

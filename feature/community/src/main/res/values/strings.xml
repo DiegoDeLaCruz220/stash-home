@@ -179,7 +179,7 @@
     <string name="station_name_label">Station name</string>
     <string name="station_share">Share</string>
     <!-- The message sent when you share your station. %1$s: its name; %2$s: its link -->
-    <string name="station_share_text">Tune in to %1$s on Stash: %2$s</string>
+    <string name="station_share_text">Tune in to %1$s on Dracari Music: %2$s</string>
     <!-- The station's one line about what it plays, shown on its Live now card and in its room -->
     <string name="station_vibe_label">What\'s playing tonight?</string>
     <string name="station_vibe_title">What\'s playing tonight?</string>

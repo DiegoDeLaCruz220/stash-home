@@ -52,7 +52,7 @@
 
     <!-- Sessions (spec 2026-11-20): a station's live listening. A session refused this phone before letting it in. -->
     <!-- This app is older than the session (closes 4426). -->
-    <string name="session_update_needed">Update Stash to join this session</string>
+    <string name="session_update_needed">Update Dracari Music to join this session</string>
     <!-- No valid key for the session (closes 4401). -->
     <string name="session_couldnt_join">Couldn\'t join this session</string>
     <!-- The host removed this phone from the session (ended "booted", or closes 4403 on a try to come back). -->
@@ -114,7 +114,7 @@
         <item quantity="one">%d request waiting</item>
         <item quantity="other">%d requests waiting</item>
     </plurals>
-    <string name="away_requests_text">Open Stash to play them or pass.</string>
+    <string name="away_requests_text">Open Dracari Music to play them or pass.</string>
     <!-- The host tried to add a 4th co-host. -->
     <string name="session_cohosts_full">A session can have 3 co-hosts</string>
     <!-- The host or a co-host accepted a request while the queue was full: it stays waiting. -->

@@ -53,7 +53,7 @@ fun LikedHomeCard(
             modifier = Modifier
                 .size(HomeRailCardSize)
                 .clip(HomeRailCoverShape)
-                .background(Brush.linearGradient(listOf(colors.purpleLight, colors.purpleDark))),
+                .background(Brush.linearGradient(listOf(colors.emberLight, colors.emberDark))),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

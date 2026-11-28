@@ -6,6 +6,10 @@ import com.stash.core.ui.theme.StashAmoledSurfaceHigh
 import com.stash.core.ui.theme.StashBackground
 import com.stash.core.ui.theme.StashBackgroundLight
 import com.stash.core.ui.theme.StashElevatedSurface
+import com.stash.core.ui.theme.StashEmber
+import com.stash.core.ui.theme.StashEmberDark
+import com.stash.core.ui.theme.StashEmberLight
+import com.stash.core.ui.theme.StashEmberOnLight
 import com.stash.core.ui.theme.StashElevatedSurfaceLight
 import com.stash.core.ui.theme.StashSurface
 import com.stash.core.ui.theme.StashSurfaceLight
@@ -37,16 +41,15 @@ import com.stash.core.ui.theme.StashTextSecondaryLight
  *  R8 glow (vib as a soft light at the top of a page, Home's ambience) keeps the ground's text at 7:1
  *     and its secondary text at 4.5:1 on the background, as R5 does, and is allowed on AMOLED: it
  *     lights only the top of the page, the rest stays black. None for the idle (brand) palette.
- * The idle (brand) palette is neutral since D9 (2026-11-01, purple is gone): it wears the neutral
- * roles of a plain grey, and the theme's own primary is built from them (Theme.kt), so the app with
- * nothing playing and the app with "Album colours: Neutral" are the same black, white and grey.
+ * The idle (brand) palette is the Dracari ember (I-001): the theme's own primary is built from it
+ * (Theme.kt), so the app with nothing playing wears the ember; "Album colours: Neutral" stays grey.
  */
 
 /** The glass of the mini player and the tab bar on dark (#0d0d18 at 70 %) over the background. */
 private val GlassDark = compositeOver(StashSurface.copy(alpha = 0.70f), StashBackground)
 
-/** Now Playing's light paper (its ambient's base, #f4f1fa). */
-private val NpPaperLight = Color(0xFFF4F1FA)
+/** Now Playing's light paper (its ambient's base, #f3efee). */
+private val NpPaperLight = Color(0xFFF3EFEE)
 
 /**
  * The ground the app is drawn on: the bases its colours must read against, the text that sits on
@@ -214,8 +217,27 @@ private fun coverFallbackRoles(palette: AmbientPalette, ground: Ground): AccentR
 }
 
 /** The idle palette: the neutral roles of its plain grey, with no glow (no cover to glow from). */
-private fun brandRoles(palette: AmbientPalette, ground: Ground): AccentRoles =
-    neutralRoles(palette, ground).let { it.copy(glow = it.glow.copy(alpha = 0f)) }
+private fun brandRoles(palette: AmbientPalette, ground: Ground): AccentRoles {
+    val lifted = palette.forScheme(ground.isLight)
+    // Dracari ember: the web preset's primary-500 on dark, primary-600 on light; the search only
+    // moves it when a ground needs the contrast.
+    val start = if (ground.isLight) StashEmberOnLight else StashEmber
+    val (accent, onAccent) = findAccent(start, ground)
+        ?: (start to OnAccentInks.maxBy { contrastRatio(start, it) })
+    val wash = washFor(accent, ground)
+    val inkStart = if (ground.isLight) StashEmberDark else StashEmberLight
+    return AccentRoles(
+        accent = accent,
+        onAccent = onAccent,
+        ink = findInk(inkStart, ground, wash) ?: inkStart,
+        wash = wash,
+        pageTint = pageTintFor(lifted.dom, ground),
+        glow = Color.Transparent,
+        dom = lifted.dom,
+        vib = lifted.vib,
+        mut = lifted.mut,
+    )
+}
 
 private fun neutralRoles(palette: AmbientPalette, ground: Ground): AccentRoles {
     val lifted = palette.forScheme(ground.isLight)

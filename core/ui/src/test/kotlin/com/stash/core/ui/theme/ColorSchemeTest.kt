@@ -108,7 +108,7 @@ class ColorSchemeTest {
 
     private fun hex(c: Color) = "#%08x".format(c.value.toLong() ushr 32)
 
-    /** A visibly purple or violet colour (StashPurple and its family, M3's baseline lavender). */
+    /** A visibly purple or violet colour (StashEmber and its family, M3's baseline lavender). */
     private fun isPurple(c: Color): Boolean {
         if (c.alpha < 0.05f) return false
         val (h, s, l) = hsl(c)
@@ -246,26 +246,19 @@ class ColorSchemeTest {
         }
     }
 
-    @Test fun `no purple and no cyan left in the dark and pure-black schemes`() {
-        for ((ground, base, _) in bases.filter { it.third != Ground.LIGHT }) {
+    @Test fun `no purple and no cyan left in any scheme`() {
+        for ((ground, base, _) in bases) {
             for ((name, colour) in base.all()) {
                 assertTrue("$ground $name ${hex(colour)} is purple", !isPurple(colour))
                 assertTrue("$ground $name ${hex(colour)} is cyan", !isCyan(colour))
             }
         }
-        // Light keeps its lavender grounds until phase 2, but its accents are neutral already.
-        for ((name, colour) in StashLightColorScheme.all()) {
-            if (name !in accentRoles) continue
-            assertTrue("light $name ${hex(colour)} is a colour", hsl(colour)[1] <= 0.08)
-        }
     }
 
-    @Test fun `the idle accent is near-white on dark and a dark grey on light`() {
-        for (base in listOf(StashDarkColorScheme, StashAmoledColorScheme)) {
-            assertTrue("near-white primary ${hex(base.primary)}", hsl(base.primary)[2] >= 0.8)
-            assertTrue("grey", hsl(base.primary)[1] <= 0.01)
+    @Test fun `the idle accent is the Dracari ember`() {
+        for ((name, scheme) in listOf("dark" to StashDarkColorScheme, "pure black" to StashAmoledColorScheme, "light" to StashLightColorScheme)) {
+            val (h, s, _) = hsl(scheme.primary)
+            assertTrue("$name primary ${hex(scheme.primary)} is ember (hue $h)", h in 0.0..30.0 && s > 0.6)
         }
-        assertTrue("dark grey primary on light", hsl(StashLightColorScheme.primary)[2] <= 0.35)
-        assertEquals(Color.White, StashLightColorScheme.onPrimary)
     }
 }

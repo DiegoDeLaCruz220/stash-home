@@ -93,7 +93,7 @@ fun SourceIndicator(
         }
         // A song from the user's own cloud storage (OneDrive), streamed until downloaded.
         if (source == MusicSource.CLOUD) {
-            Box(Modifier.size(size).clip(CircleShape).background(extendedColors.cyan))
+            Box(Modifier.size(size).clip(CircleShape).background(extendedColors.amber))
             if (showLabel) {
                 Text(
                     text = "Cloud",

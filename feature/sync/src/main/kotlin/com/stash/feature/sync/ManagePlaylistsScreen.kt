@@ -481,7 +481,7 @@ private fun PlaylistSaveRow(
                     else -> songs
                 },
                 style = MaterialTheme.typography.bodySmall,
-                color = if (saved && inLibrary) StashTheme.extendedColors.cyanLight else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (saved && inLibrary) StashTheme.extendedColors.amberLight else MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (row.stackable && inLibrary) {
                 StackPill(stacking = row.stackSongs, playlistName = row.name, onToggle = onSetStack)
